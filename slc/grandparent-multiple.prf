@@ -1,0 +1,21 @@
+
+& gpRule1 ^x ^y ^z (parent x y (parent y z (grandparent x z)) = [*]).
+ 
+& ax1 (parent Allan Brenda = [*]).
+& ax2 (parent Allan David = [*]).
+& ax3 (parent Brenda Charles = [*]).
+& ax4 (parent David Emma = [*]).
+ 
+& conclusion1 _.
+& a1 _.
+& b1 _.
+& c1 _.
+ 
+& conclusion2 _.
+& a2 _.
+& b2 _.
+& c2 _.
+
+$(ax1 (ax3 conclusion1) ; gpRule1 a1 b1 c1).
+$(ax2 (ax4 conclusion2) ; gpRule1 a2 b2 c2).
+
