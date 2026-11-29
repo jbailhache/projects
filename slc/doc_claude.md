@@ -729,6 +729,35 @@ D est donc un cadre logique de type LF/Isabelle Pure : formules profondes, démo
 
 Calculs vérifiés par un prototype Python (réutilisation du noyau et de `concl`).
 
+### Cohérence de D : premiers résultats
+
+**But.** Montrer que la théorie `=_A` engendrée par les axiomes de D ne trivialise pas, par exemple que `bot` et `I` ne sont pas égaux.
+
+**Résultat négatif.** D, avec les axiomes inconditionnels `prop t X = I`, n'a aucun modèle non trivial où l'application est monotone, où le plus petit élément `⊥` vérifie `⊥ x = ⊥`, et où `I` est comparé à `⊥` (c'est le cas de D∞, P(ω) et des arbres de Böhm). Preuve :
+
+- `prop (imp p1 p1) = I` et `imp p1 p1 = I` sont des théorèmes de D, donc `prop I = I`.
+- Comme `⊥ ⊑ I` et que l'application est monotone, `prop ⊥ ⊑ prop I = I`.
+- L'axiome MP instancié en `t = q = ⊥` donne `(prop ⊥)(X) = I` avec `X = (prop ⊥) Y` et `Y = imp ⊥ ⊥ ⊥`.
+- Alors `I = (prop ⊥) X ⊑ I X = X = (prop ⊥) Y ⊑ I Y = Y = imp ⊥ ⊥ ⊥`.
+- Par monotonie de `imp`, `I ⊑ imp a b c` pour tous `a b c`. Avec `a = b = p1` (donc `imp p1 p1 = I`), on obtient `I ⊑ c` pour tout `c`, donc `I = ⊥` et le modèle est trivial.
+
+Cause : l'axiome est affirmé aussi pour des termes non bien formés comme `⊥` (ou `Ω`), où la garde devrait être inerte. Cela ne prouve pas que D est incohérent (un modèle syntaxique non monotone reste possible), mais élimine les modèles usuels.
+
+**Réparation D⁺ : gardes strictes.** Chaque axiome est écrit avec la garde des deux côtés, et le membre de droite remplace la formule par `I` :
+
+```
+& MP ^p ^q (prop p (prop q (imp p q (p q) = I))).
+& AK ^p ^q (prop p (prop q (imp p (imp q p) = I))).
+```
+
+Remarque de l'auteur : a (b = c) démontre a b = a c (a démontre a = a, et l'application est composante par composante), donc prop p (prop q X) = prop p (prop q I) s'écrit prop p (prop q (X = I)), ce qui donne les deux axiomes ci-dessus. Même principe pour `PIMP`, `AS` (trois gardes) et `RPA`. Pour `p` et `q` bien formés, `prop p = I` donne `prop q X = prop q I`, puis `X = I` : on retrouve les mêmes théorèmes. Pour un terme non bien formé, l'instance n'affirme plus qu'une égalité entre deux termes bloqués, qui est vraie si `prop t` est strict (`⊥`). L'obstruction monotone disparaît.
+
+**Vérifié au prototype.** La dérivation de `imp p1 p1 = I` (S, K, MP, K, MP) passe avec D⁺, avec la même mécanique : pour décharger une garde `g : prop t = I`, on enchaîne `$ (g Y)`, l'axiome, puis `$ (g W)`. L'instance de AK en un terme non bien formé reste en tête de terme : `prop K (prop [a] (…)) = prop K (prop [a] I)`.
+
+**Constat utile.** De `imp a (imp b a) = I` (K) et de MP, on déduit `a (imp b a) = I` pour tout `a` bien formé : un atome ou `bot` se comporte comme une fonction qui renvoie `I` sur les formules qu'il permet de déduire. Un modèle doit donc interpréter les atomes comme des éléments qui s'appliquent, pas comme de simples constantes libres.
+
+**Statut.** La cohérence de D⁺ n'est pas démontrée. Deux pistes : un modèle (atomes interprétés par des valeurs de vérité, `imp` par l'application, `prop` strict ; reste à montrer que `prop` est représentable), ou un argument syntactique (système de réécriture orthogonal).
+
 ## Suites possibles
 
 - Rédiger en détail les lemmes techniques A2 à A5 (indices de De Bruijn).
