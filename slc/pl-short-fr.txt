@@ -1,0 +1,69 @@
+La logique démonstrative
+------------------------
+La logique démonstrative est un formalisme pour représenter des démonstrations dans des systèmes formels. Une démonstration est une expression qui démontre la vérité d'une proposition dans un système formel donné qui formalise une théorie. En logique démonstrative, une proposition est une égalité entre deux termes. Les expressions de la logique démonstrative sont à la fois des termes et des démonstrations. Cela ne signifie pas que certaines expressions de logique démonstrative sont des termes et d'autres sont des démonstrations, mais TOUTE expression de la logique démonstrative est A LA FOIS un terme et une démonstration. Un terme x est identifié à la démonstration de la proposition x = x. Les expressions de la logique démonstrative sont appelées "démonstrations".
+
+la logique démonstrative est un formalisme fonctionnel, comme la logique combinatoire et le lambda-calcul. Comme dans ces formalismes, l'application d'une fonction f à un argument a est notée f a et (f a) b peut être écrit plus simplement f a b qui signifie : d'abord appliquer f à a, puis appliquer la fonction résultante à b. Mais si on veut appliquer une fonction f à un argument a, et ensuite appliquer une autre fonction g au résultat, on doit l'écrire g (f a). On peut aussi l'écrire g : f a. Le ":" est comme une "(" avec une ")" implicite.
+
+La logique démonstrative utilise les indices de De Bruijn pour représenter les variables. Une fonction avec une variable est représentée par une expression de la forme [ ... * ... * ... ] où * représente la variable (qui peut apparaître avec 0, 1 ou plusieurs occurences). Par exemple, une fonction qui applique son argument à lui-même est écrite [ * * ] et quand on l'applique à un argument a on a l'égalité [ * * ] a = a a. Une fonction à deux variables est représentée par une fonction à une variable qui donne, quand on l'applique à un premier argument, une autre fonction à une variable qui donne, quand on l'applique au second argument, le résultat final. Une telle fonction s'écrit [[ ... '* ... * ... ]] où '* sera remplacé par le premier argument et * sera remplacé par le second argument. Ainsi * correspond à l'indice de De Bruijn 1, '* à 2, ''* à 3 et ainsi de suite.
+
+A ce stade, le formalisme équivaut au lambda calcul ou à la logique combinatoire. Nous allons maintenant l'étendre.
+
+Tout d'abord, nous allons ajouter la notion de symbole. Un symbole est un objet élémentaire dont les propriétés sont définies par des axiomes qui se présentent sous la forme d'égalités posées comme vraies. Un symbole est représenté par une lettre ou une suite de lettres, chiffres, et éventuellement certains caractères spéciaux. 
+
+Nous avons vu que les expressions de la logique démonstrative représentent des démonstrations. Les démonstrations les plus simples sont les axiomes du système. Etant donné que les propositions de la logique démonstrative sont des égalités, un axiome est de la forme a = b. Donc l'expression de la logique démonstrative (ou la démonstration) a = b représente l'axiome affirmant l'égalité entre a et b. Evidemment, l'opérateur "=" ne peut être utilisé que dans les axiomes, sinon on pourrait démontrer n'importe quoi !
+
+Toute expression de la logique démonstrative peut être vue comme une démonstration qui démontre la vérité d'une proposition appelée conclusion de la démonstration, qui est une égalité entre deux termes (qui sont aussi des expressions de la logique démonstrative). Etant donnée une expression quelconque x de la logique démonstrative, on peut déterminer quelle égalité elle démontre. Plus précisément, il existe deux fonctions calculables "left" et "right" qui calculent les termes de l'égalité démontrée par la démonstration considérée : x démontre left(x) = right(x). Par exemple on a left(a=b) = a et right(a=b) = b, donc a=b démontre que a est égal à b.
+
+Dans les théories basées sur l'égalité, il y a souvent 3 règles représentant les propriétés de l'égalité :
+- la réflexivité : a = a
+- la symétrie : a = b => b = a
+- la transitivité : a = b & b = c => a = c
+En logique démonstrative, la règle de réflexivité est inutile car, comme nous l'avons vu, tout terme a est aussi une démonstration de la proposition a = a.
+En logique démonstrative, la transitivité est généralisée : s'il y a un terme commun dans deux égalités, les deux autres termes sont égaux :
+- a = b & a = c => b = c
+- a = b & b = c => a = c
+- a = b & c = a => b = c
+- a = b & c = b => a = c
+
+On doit aussi pouvoir démontrer l'égalité entre une expression et sa forme réduite, par exemple [* *] a = a a. On pourrait introduire un opérateur spécifique pour cela, mais nous allons plutôt modifier la transitivité de sorte que, par exemple, si a = b, et c = d, et a et c se réduisent à un même terme, alors b = d. Cet opérateur est appelé "transitivité généralisée avec réduction". Il s'écrit x ; y. Par exemple, si x démontre a = b, et y démontre c = d, et a et c se réduisent à un même terme, alors x ; y démontre b = d. 
+
+Si x démontre a = b, on pourrait vouloir la conclusion en forme réduite c = d où a se réduit à c et b se réduit à d. On peut faire ça avec la démonstration "c ; a = b ; d" mais on doit indiquer explicitement c et d. Pour simplifier l'écriture de la démonstration, l'opérateur "$" est introduit : si x démontre a = b, alors $x démontre c = d, où a se réduit à c et b se réduit à d.
+
+En résumé, une démonstration peut être :
+- Un symbole
+- * (la variable)
+- 'x où x est une démonstration
+- [x] où x est une démonstration
+- $x où x est une démonstration
+- x y (application) où x et y sont des démonstrations
+- x ; y où x et y sont des démonstrations
+- x = y (axiome) où x et y sont des démonstrations
+
+Les termes gauche (left) et droit (right) de la conclusion d'une démonstration sont définis de la façon suivante :
+- Si x est un symbole ou la variable "*", alors left(x) = x et right(x) = x, ce qui signifie que x démontre x = x.
+- left('x) = 'left(x) ; right('x) = 'right(x)
+- left([x]) = [left(x)] ; right([x]) = [right(x)]
+- left($x) = red(left(x)) ; right($x) = red(right(x))
+- left(x y) = left(x) left(y) ; right(x y) = right(x) right(y)
+- si x démontre a = b et y démontre c = d et a ou b est équivalent à c ou d, alors x ; y démontre l'égalité des deux autres termes, deux termes étant équivalents s'ils sont égaux, ou s'ils se réduisent à un même terme, ou si l'un d'eux se réduit à l'autre.
+- left(a = b) = a ; right(a = b) = b
+
+Ces opérateurs peuvent être vus comme des règles logiques, où x démontre a = b et y démontre x = d :
+
+- s : |- s = s 
+- * : |- * = *
+- ' : a = b |- 'a = 'b
+- [] : a = b |- [a] = [b]
+- $ : a = b |- red(a) = red(b)
+- () : a = b, c = d |- a c = b d
+- ; : a = b, c = d, red(a) = red(c) |- b = d
+- ; : a = b, c = d, red(b) = red(c) |- a = d
+- ; : a = b, c = d, red(a) = red(d) |- b = c
+- ; : a = b, c = d, red(b) = red(d) |- a = c
+
+Les indices de De Bruijn sont efficaces et théoriquement satisfaisants, mais les expressions utilisant cette notation ne sont pas toujours faciles à écrire et à lire. On peut préférer écrire des expressions avec des variables nommées comme en lambda-calcul, et les convertir en indices de De Bruijn. La notation "^x y" représente la démonstration obtenue par "abstraction" du symbole x (qui joue le rôle d'une variable du lambda-calcul) de la démonstration y. Par exemple, la fonction identité peut être représentée soit par "^x x" soit par "[*]". 
+
+On a aussi besoin d'une notation pour écrire une définition, pour donner un nom à une démonstration et ensuite utiliser ce nom dans d'autres démonstrations au lieu d'écrire la définition complète chaque fois qu'on a besoin de l'utiliser. On peut donner globalement un nom à une démonstration avec la notation "& nom démonstration".
+    
+Nous avons vu qu'en logique démonstrative, toutes les propositions sont des égalités. Mais comment représenter une proposition qui n'est pas une égalité ? Une convention possible consiste à représenter la vérité d'une proposition par l'égalité avec un terme donné, par exemple l'identité [*]. Avec cette convention, l'implication peut être représentée par l'application, et on a automatiquement la règle du modus ponens : si p q = [*] et p = [*] alors q = [*].
+
