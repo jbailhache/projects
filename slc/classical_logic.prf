@@ -1,0 +1,18 @@
+
+& neg [ * [[*]] ].
+& or [[ ('* [[*]]) * ]].
+& and [[ ('* (* [[*]])) [[*]] ]].
+& top [*].
+& bot [[*]].
+& lem [ or * (neg *) ].
+& pair [[[ * ''* '* ]]].
+
+lem top ; top.
+lem bot ; top.
+pair (lem top) (lem bot) ; pair top top.
+
+# Modus ponens
+& ax1 (P = top).
+& ax2 (P Q = top).
+$(ax1 Q) ; ax2.
+
