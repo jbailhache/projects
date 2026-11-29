@@ -10,3 +10,5 @@
 & AS ^p ^q ^r (prop p (prop q (prop r (imp (imp p (imp q r)) (imp (imp p r) (imp q r))))) = I).
 & RPA ^p (prop p (imp (imp (imp p bot) bot) p) = I).
 
+$(prop1 (prop2 _) ; AK _ _).
+
