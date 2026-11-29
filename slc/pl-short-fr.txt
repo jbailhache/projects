@@ -48,7 +48,7 @@ Les termes gauche (left) et droit (right) de la conclusion d'une démonstration 
 - si x démontre a = b et y démontre c = d et a ou b est équivalent à c ou d, alors x ; y démontre l'égalité des deux autres termes, deux termes étant équivalents s'ils sont égaux, ou s'ils se réduisent à un même terme, ou si l'un d'eux se réduit à l'autre.
 - left(a = b) = a ; right(a = b) = b
 
-Ces opérateurs peuvent être vus comme des règles logiques, où x démontre a = b et y démontre x = d :
+Ces opérateurs peuvent être vus comme des règles logiques, où x démontre a = b et y démontre c = d :
 
 - s : |- s = s 
 - * : |- * = *
