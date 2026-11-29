@@ -5,7 +5,6 @@
 & prop2 (prop p2 = I).
 & prop3 (prop p3 = I).
 
-& proptop (prop top = I).
 & propbot (prop bot = I).
 & propimp ^p ^q (prop p (prop q (prop (imp p q))) = I).
 
