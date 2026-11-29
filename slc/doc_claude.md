@@ -663,7 +663,73 @@ Les termes booléens clos s'évaluent en `top` ou `bot` ; en interprétant les a
 
 Vérifié par un prototype Python (évaluateur De Bruijn βη + calcul des conclusions).
 
+## Voie D : cadre logique (méta-implication)
+
+Cette voie a été proposée par l'auteur. Elle est voisine de la voie A mais n'ajoute aucun constructeur au noyau.
+
+### Idée
+
+- Les **formules** sont des données : des termes construits avec des symboles (`imp`, `bot`, `prop`, `p1`, `p2`, …).
+- `φ = I` (avec `I` = `[*]`) se lit « φ est démontrable », c'est-à-dire « ⊢ φ ».
+- L'**application** est la **méta-implication** ⊢ : `p q = I` se lit « de `p` on déduit `q` ». La décharge est gratuite, car `I x` se réduit en `x`.
+- `^` se lit « pour tout » du méta-niveau (comme `⋀` dans Isabelle/Pure).
+- `prop p = I` signifie que `p` est une formule bien formée. C'est la garde, à la place du prédicat `isS` de la voie A.
+- La logique objet est choisie en écrivant ses axiomes. Le bot est un **symbole**, pas `[[*]]`.
+
+### Un système classique complet (propositionnel)
+
+```
+& I [*].
+& prop1 (prop p1 = I).
+& prop2 (prop p2 = I).
+& prop3 (prop p3 = I).
+& PBOT (prop bot = I).
+& PIMP ^p ^q (prop p (prop q (prop (imp p q))) = I).
+& MP  ^p ^q (prop p (prop q (imp p q (p q))) = I).
+& AK  ^p ^q (prop p (prop q (imp p (imp q p))) = I).
+& AS  ^p ^q ^r (prop p (prop q (prop r
+         (imp (imp p (imp q r)) (imp (imp p q) (imp p r)))))) = I).
+& RPA ^p (prop p (imp (imp (imp p bot) bot) p) = I).
+```
+
+Par rapport à la première proposition, trois corrections :
+
+- **AS corrigé.** La forme `imp (imp p (imp q r)) (imp (imp p r) (imp q r))` n'est pas une tautologie (contre-exemple : p = ⊥, q = ⊤, r = ⊥). Une recherche bornée par clôture sous MP, sur 38 formules (profondeur 2), dérive `bot` avec cette forme et ne le dérive pas avec la forme corrigée. C'est un contrôle empirique, pas une preuve de cohérence.
+- **`PBOT`** : `bot` doit être déclaré bien formé.
+- **`PIMP`** : la formation des implications doit être écrite.
+
+### Mécanique d'une dérivation
+
+Trois gestes suffisent, tous avec les constructeurs existants (`=`, application, `$`, `;`) :
+
+- **Instancier** un axiome : l'appliquer à des formules `a b`, puis `$` (réduction β).
+- **Décharger une garde** : avec `g : prop a = I`, `$ (g Y)` conclut `prop a Y = Y`. Combiné par `;` à l'instance `prop a Y = I`, on obtient `Y = I`.
+- **Modus ponens** : de `pab : imp a b = I` et `pa : a = I`, on conclut `b = I` en appliquant `pab` à `(a b)`, puis `pa` à `b`, et en enchaînant avec l'axiome MP par `;`.
+
+Vérifié au prototype : la démonstration de `imp p1 p1 = I` suit le schéma classique en cinq pas (S, K, MP, K, MP), avec toutes les gardes déchargées par `prop1` et `PIMP`. Chaque pas est conclu par le calcul de `concl` du noyau original. Pour retourner une conclusion `I = φ` en `φ = I`, on enchaîne avec le terme `I` par `;`.
+
+### Comparaison avec les autres voies
+
+|  | A | B | C | D |
+| --- | --- | --- | --- | --- |
+| Formules | termes | données codées | termes | **données (symboles)** |
+| Démonstrabilité | règles de Horn | fonction `Check` | calcul | **égalité native `φ = I`** |
+| Garde | `isS x = top =>` | dans `Check` | aucune | **`prop p` en tête de terme** |
+| Nouveaux constructeurs | `=>`, `@`, `#` | non | non | **non** |
+| Quantificateurs objet | gardes | dans `Check` | bornés/Σ1 | **à la HOAS** (`all (^x φ)`) |
+
+D est donc un cadre logique de type LF/Isabelle Pure : formules profondes, démonstrabilité superficielle, gardes par tête de terme.
+
+### Risques et points ouverts
+
+- **Axiomes inconditionnels.** `prop p X = I` vaut pour tout terme `p`, même mal formé, alors qu'une règle de Horn ne s'applique que si `prop p = I` est prouvé. La théorie D est donc plus forte que la voie A ; la cohérence ne se déduit pas de la preuve de solidité de A.
+- **Curry.** Pour `p = Y (^p imp p bot)`, le raisonnement de Curry exige `prop p = I`, qui exige elle-même `prop p = I`. Les gardes bloquent donc le paradoxe, à condition de ne **jamais** poser d'axiome `prop` sur des termes arbitraires. C'est un argument informel.
+- **Axiomes non linéaires** (`p` apparaît plusieurs fois) : pas de preuve de cohérence immédiate par confluence. Un modèle, ou une traduction vers la voie A, reste à trouver.
+- **Quantificateurs** : `all (^x φ)` avec des axiomes de formation et d'instanciation (`all P` conclut `P t`), garde `prop` ; à développer.
+
+Calculs vérifiés par un prototype Python (réutilisation du noyau et de `concl`).
+
 ## Suites possibles
 
 - Rédiger en détail les lemmes techniques A2 à A5 (indices de De Bruijn).
-- Voie A explorée (sortes et équations conditionnelles). Restent : voie B (plongement profond) ou voie C (quantificateurs par calcul), et les points ouverts de la section « Voie A ».
+- Voie A explorée (sortes et équations conditionnelles), voie D esquissée (cadre logique). Restent : voie B (plongement profond), voie C (quantificateurs par calcul), la cohérence de D, et les points ouverts des sections « Voie A » et « Voie D ».
