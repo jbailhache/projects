@@ -1044,6 +1044,15 @@ Soient a, b, c des éléments quelconques de D (environnement quelconque) et w\_
 
 (Les atomes : `prop p_i` = I, car p\_i est une wff totale.)
 
+**Test fini du §3 (modele\_fini.py).** Le calcul par cas ci-dessus a été codé sur un modèle fini qui n'en garde que les règles : deux valeurs, `[*]` et ⊥ ; `[*] x = x` ; ⊥ x = ⊥ ; `prop` vaut `[*]` sur une wff et ⊥ sinon ; `thm` vaut `[*]` sur une tautologie et ⊥ sinon ; `imp a b` n'est une wff que si a et b en sont.
+
+- **Éléments.** 148 : toutes les formules de profondeur 2 sur `p1`, `p2`, `bot`, plus un élément non wff.
+- **Résultat.** PIMP, AK, AS, RPA et MP : 3 307 652 instances, 0 échec.
+- **Le test discrimine.** L'axiome pris isolément, `thm b = [*]`, est faux pour 71 éléments sur 148. La conclusion de MP sans ses hypothèses, `thm (imp a b) (thm a (thm b)) = [*]`, est fausse pour 15 975 couples. C'est pourquoi le §5 raisonne sur les clauses entières.
+- **Limite.** Ce test valide le calcul par cas, pas l'existence du modèle D∞ (voir §7).
+
+**Conclusions attendues des clauses** (à comparer avec la sortie du système, en indices de De Bruijn). Pour MP, `^a ^b prop a (prop b (thm (imp a b) (thm a (thm b = [*]))))` : gauche `[[prop '* (prop * (thm (imp '* *) (thm '* (thm *))))]]`, droite `[[prop '* (prop * (thm (imp '* *) (thm '* [*])))]]`. Pour AK, `^a ^b prop a (prop b (thm (imp a (imp b a)) = [*]))` : gauche avec `thm (imp '* (imp * '*))`, droite avec `[*]` à la place. Si la sortie diffère, le §3 vérifie la mauvaise équation.
+
 ### 4. Non-trivialité
 
 r(bot) = bot est total, wff, non tautologie, donc `thm bot` = ⊥. Or I ≠ ⊥ : appliqués à ι(bot), I donne ι(bot) et ⊥ donne ⊥, qui diffèrent. Donc `thm bot` ≠ I dans M.
@@ -1069,7 +1078,7 @@ Point à relire : la preuve suppose que les règles du système sont exactement 
 
 ### 7. Ce qui reste
 
-- Citer précisément les résultats classiques utilisés : D∞ sur un cpo pointé quelconque est un modèle de λβη, et D₀ en est un rétracte.
+- Références pour les faits classiques utilisés. (1) D∞ sur un cpo pointé quelconque : Scott a montré que tout cpo pointé D se plonge dans un cpo pointé D∞ isomorphe à son espace de fonctions continues \[D∞ → D∞\] (notes de cours CS611, Cornell, 2006, qui rappellent la construction avec e₀ constante et p₀ évaluation en ⊥ ; même choix de e₀ et p₀ dans la construction de Scott formalisée dans arXiv 2301.12405, §5.1). (2) Le rétracte : dans les mêmes notes, e₀→∞(d) = (d, e₀(d), …) et p∞→0((d\_n)) = d₀, d'où r∘ι = id. (3) Cadre catégorique : Smyth et Plotkin, The category-theoretic solution of recursive domain equations, SIAM J. Comput. 11(4), 1982, qui cite l'équation D ≅ (D → D) pour le λ-calcul non typé ; Plotkin, Tω as a universal domain, J. Comput. System Sci. 17, 1978, pour les limites inverses sur des cpos. (4) Version d'origine pour les treillis complets : Scott, Continuous lattices, 1972 ; et Barendregt, The Lambda Calculus, chap. 18 (cité de mémoire, non vérifié). (5) Un objet réflexif d'une catégorie cartésienne fermée est un modèle du λ-calcul (voir la définition dans Salibra et al., arXiv 0904.4756) ; l'extensionnalité vient de l'isomorphisme D∞ ≅ \[D∞ → D∞\]. Reste à relire dans le détail le cas D₀ = T (cpo pointé qui n'est pas un treillis), couvert par la construction générale sur les cpos mais que je n'ai pas lu dans le texte original.
 - Relire §5 avec les définitions exactes de `;`, de `red` et de conclusion.
 - **Version d'origine sans `thm`** (identification directe φ = I) : la construction ne s'applique pas telle quelle, car une formule vraie devrait valoir I, alors qu'ici les wff sont des arbres injectifs. Il faudrait un modèle où les formules sont des valeurs de vérité. Non traité.
 
