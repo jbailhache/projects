@@ -1050,7 +1050,7 @@ r(bot) = bot est total, wff, non tautologie, donc `thm bot` = ⊥. Or I ≠ ⊥ 
 
 ### 5. Correction des règles (à relire)
 
-On montre par récurrence sur les dérivations que, pour toute preuve x de conclusion (L, R), les termes L et R ont la même valeur dans M pour tout environnement.
+On montre par récurrence sur les dérivations que, pour toute expression x engendrée à partir des axiomes de D⁺ᵀ pris comme atomes (chaque clause entière, jamais ses nœuds = isolés) par application, \[ \], ', l'opérateur de réduction et ;, les termes left(x) et right(x) ont la même valeur dans M pour tout environnement.
 
 - Réflexivité, β, η, application et abstraction (ξ) : M est un modèle extensionnel de λβη.
 - Transitivité généralisée `;` avec réduction : l'égalité dans M est transitive, et la réduction βη (avec `I x → x`) est valide dans M.
@@ -1058,6 +1058,8 @@ On montre par récurrence sur les dérivations que, pour toute preuve x de concl
 - Axiomes : §3.
 
 Point à relire : la preuve suppose que les règles du système sont exactement celles ci-dessus, et que `red` n'inclut que βη. Je l'ai vérifié sur le résumé que j'ai du système, pas sur le texte complet des définitions.
+
+**Correction d'une erreur de formulation.** Dans une clause comme `thm (imp a b) (thm a (thm b = I))`, le nœud interne `thm b = I` est un axiome pris isolément, et il est faux dans M quand b n'est pas une tautologie. L'induction ne porte donc pas sur tous les sous-termes, mais sur les expressions construites à partir des clauses entières. Cela suffit : les opérations du système combinent les expressions sans jamais les démonter, et la conclusion d'une clause se calcule par la récurrence de left et right. Elle vaut (clause avec `thm b`, clause avec I), ce qui est exactement l'équation vérifiée au §3. Le cas d'échec de ; donne une conclusion de la forme (t, t), vraie dans M quelle que soit l'interprétation des nœuds inertes.
 
 ### 6. Conséquences
 
@@ -1070,6 +1072,24 @@ Point à relire : la preuve suppose que les règles du système sont exactement 
 - Citer précisément les résultats classiques utilisés : D∞ sur un cpo pointé quelconque est un modèle de λβη, et D₀ en est un rétracte.
 - Relire §5 avec les définitions exactes de `;`, de `red` et de conclusion.
 - **Version d'origine sans `thm`** (identification directe φ = I) : la construction ne s'applique pas telle quelle, car une formule vraie devrait valoir I, alors qu'ici les wff sont des arbres injectifs. Il faudrait un modèle où les formules sont des valeurs de vérité. Non traité.
+
+## Clarification sur ' et tests de vérification (par l'auteur)
+
+**Le symbole '.** C'est le successeur des indices de De Bruijn : `'*`, `''*`, `'''*`, etc. Il ne s'applique normalement qu'à un indice, même si rien ne l'impose formellement. Le terme `^x (f (x = a))` se traduit donc en `[f (* = a)]`, car f et a sont des symboles clos, sans `'`. J'avais écrit `'f` et `'a` à tort. De plus `'f` n'est pas équivalent à `f` : l'implémentation ne simplifie pas `'f`.
+
+**Tests.** L'auteur a exécuté six expressions, dont cinq que j'avais proposées avec mes prédictions.
+
+- `^x (f (x = a))`, soit `[f (* = a)]` : prouve `[f *]` = `[f a]`. Conforme à ma prédiction une fois `'f` corrigé en `f`. La forme avec `'` (`['f (* = 'a)]`) prouve `['f *]` = `['f 'a]`.
+- L'expression 2 (réduction β sous un axiome, avec `['f *]`) prouve `'f a` = `'f b`, et non `f a = f b`, puisque `'f` n'est pas `f`.
+- `(f = g) ; (['g *] = h)` : l'η-réduction contracte `['g *]` en `'g`, qui n'est pas équivalent à `g`. Le `;` échoue donc, et la conclusion est triviale. Ma prédiction `f = h` supposait `'g` = `g`.
+- `((h = [*]) c) ; (h (c = [*])) ; ((h = [*]) [*])` : prouve `[*] c` = `[*] [*]`, comme prédit (mécanisme de décharge de l'hypothèse, celui du modus ponens).
+- `(a = b) ; (c = d)` : conclusion triviale `(a = b) ; (c = d)` des deux côtés, comme prédit (nœuds inertes).
+
+Sur les trois derniers points, left, right et `;` se comportent comme ma preuve de cohérence le suppose. Les deux écarts viennent de mon mauvais usage de `'`.
+
+**Impact sur la preuve par modèle.** Aucun. La clause `'` du tableau est la lecture d'un indice sous un lieu supplémentaire, et la preuve ne porte que sur des expressions bien formées (`'` seulement devant des indices), ce qui est le cas des clauses de D⁺ᵀ écrites avec des variables nommées.
+
+**Tests encore possibles.** `(f = g) ; ([g *] = h)` : j'attends `f = h`, car `[g *]` se contracte en `g`. Et la version de la dérivation de décharge précédée de l'opérateur de réduction : j'attends `c = [*]`.
 
 ## Suites possibles
 
