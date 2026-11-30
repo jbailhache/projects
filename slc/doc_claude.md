@@ -758,6 +758,319 @@ Remarque de l'auteur : a (b = c) démontre a b = a c (a démontre a = a, et l'ap
 
 **Statut.** La cohérence de D⁺ n'est pas démontrée. Deux pistes : un modèle (atomes interprétés par des valeurs de vérité, `imp` par l'application, `prop` strict ; reste à montrer que `prop` est représentable), ou un argument syntactique (système de réécriture orthogonal).
 
+### Cohérence de D⁺ : argument syntaxique (esquisse)
+
+**Principe.** On montre qu'un système de réécriture `R` est confluent et que chaque instance d'axiome a ses deux membres joignables dans `R`. Alors `=_A` est contenue dans la convertibilité de `R`, et tout couple de formes normales distinctes est non égal.
+
+**Pourquoi reformuler D⁺.** Dans la version de l'auteur, un théorème `φ` est identifié à `I`, donc les formules ne sont plus des données rigides (`I` est lui-même un théorème, `prop I = I`, `a (imp b a) = I`, …). Une réécriture syntaxique y exige des règles sur des termes de jugement mélangés. On adopte donc une variante D⁺ᵀ à la manière de Isabelle/Pure : un symbole `thm` pour « est démontrable ». Les formules restent des données rigides, `thm φ = I` exprime ⊢ φ, et `prop φ = I` exprime « φ est bien formée ». Les axiomes gardent la forme `garde (garde (… (équation)))`, avec la remarque de l'auteur sur `a (b = c)` :
+
+```
+& PIMP ^a ^b (prop a (prop b (prop (imp a b) = I))).
+& K    ^a ^b (prop a (prop b (thm (imp a (imp b a)) = I))).
+& MP   ^a ^b (prop a (prop b (thm (imp a b) (thm a (thm b = I))))).
+```
+
+(et de même pour S et RPA ; `prop p1 = I`, `prop bot = I` pour les atomes). MP est une clause de Horn : les hypothèses `thm (imp a b)` et `thm a` sont des têtes de termes rigides, appliquées à l'équation `thm b = I`.
+
+**Le système `R`** (règles closes, sur des formules `a`, `b` bien formées construites avec les atomes, `bot` et `imp`) :
+
+- β et η (qui incluent `I x → x`, puisque `I` = `[*]`).
+- **P** : `prop φ → I`.
+- **T** : `thm φ → I` si `φ` est dérivable (c'est-à-dire une tautologie classique, par complétude du système de Hilbert).
+- **H** : `thm a (thm b) → thm a I` si `imp a b` est dérivable (hypothèse ⊢ conclusion).
+- **MP** : `thm (imp a b) (thm a (thm b)) → thm (imp a b) (thm a I)`.
+- **E** (termes mal formés) : `prop t Z → prop t ◦` si `t` n'est convertible à aucune formule bien formée. Elle rend vraies les instances d'axiomes en un tel terme (y compris `I` lui-même), qui deviennent deux fois `prop t ◦`.
+
+**Ce qui est vrai de `R`, vérifié au prototype** sur un fragment borné (2 atomes, formules de profondeur ≤ 2, 7 termes mal formés, dont I lui-même) :
+
+- Aucune des 1 264 paires de termes de test pour les chevauchements T/H/MP/E n'est non confluente (toutes les formes normales sont uniques).
+- Chacune des 1 826 instances d'axiomes (MP, K, S, PIMP, RPA, en termes bien ou mal formés) a ses deux membres de même forme normale.
+- `thm bot` est une forme normale, distincte de `I` : pas d'effondrement. `thm (p1 → p1)` se réduit à `I`.
+
+Les paires critiques se ramènent toutes à des faits propositionnels : si `a` est dérivable, alors `imp (imp a b) b` l'est ; si `imp a b` et `a` le sont, `b` l'est, etc. Ces faits sont des tables de vérité.
+
+**Ce qui reste à établir pour une preuve complète :**
+
+- une analyse des cas générale des paires critiques (esquisse ci-dessus, à écrire) ;
+- la confluence de `R` avec le λ-calcul βη : théorème de Müller (1992) pour β + réécriture algébrique linéaire à gauche confluente ; à vérifier pour η, avec des symboles d'arités mixtes (`thm` appliqué à 1 puis 2 arguments) et la condition de classe de `E` ;
+- le lien avec le système de l'auteur (identification `φ = I`), qui n'est pas couvert par cet argument.
+
+Tout ceci reste une esquisse empirique, pas une preuve.
+
+### D⁺ : η, arités et le vrai obstacle
+
+**Correction.** La première version de `E` exceptait `I`. Une instance d'axiome en `t = I` n'était alors pas joignable. Avec `E` sur tout terme non convertible à une formule, les 1 826 instances testées sont joignables.
+
+**Arités : pas un obstacle.** Les règles de `R` (P, T, H, MP) sont closes, sans variable ni λ, et chacune réduit la taille du terme : `R` termine. La confluence locale se réduit à une analyse finie de paires critiques (T/H, T/MP, H/MP, H/H, `E` contre les autres, `E` ne chevauchant jamais P puisque sa garde exclut les formules). Par Newman, `R` est confluent, que `thm` soit appliqué à un ou à deux arguments : les termes sont des arbres binaires d'application. Aucun théorème de curryfication (Kahrs, Kennaway et al.) ni de Müller n'est nécessaire.
+
+**η : pas un obstacle.** On applique le lemme de Hindley-Rosen : βη est confluent (section confluence), `R` est confluent, et les deux commutent. Les membres gauches de `R` sont clos et sans λ : aucun redex β ou η ne peut se trouver dans un redex de `R`, ni les chevaucher. La β-réduction copie ou efface des redex de `R` sans les modifier (ils sont clos) ; η n'en crée ni n'en détruit. Le lemme de bande (si M →\_R M' et M →\_β M'', alors M'' →\*\_R N et M' →\_β N) suit par analyse des positions. Pour `E`, la condition porte sur la classe de convertibilité de `t` définie avec `R` sans `E` (R0), et `E` ne change aucune classe : un terme `prop t Z` avec `t` mal formé reste bloqué.
+
+**Le vrai obstacle : l'extensionnalité.** Un axiome `^p ^q (…)` affirme l'égalité de deux **abstractions**, donc, en l'appliquant à des variables, une équation **ouverte** `L(x, y) = R'(x, y)`. Or `R` ne prouve que les instances closes :
+
+- Si on oriente l'égalité des abstractions en règle `A → B`, la paire critique avec β sur `A y` (y variable) donne deux termes bloqués distincts : non joignable.
+- Si on oriente l'équation ouverte en règle avec variables, elle est non linéaire (`x` y apparaît trois fois), et sa β-instanciation par des termes non variables peut casser la confluence (type Klop).
+
+**Ce qui est donc établi (au lemme de paires critiques près) :** la cohérence de la **théorie des instances closes** de D⁺ᵀ (βη, congruence, et toutes les instances closes des axiomes), pas celle de la théorie complète, qui contient les équations ouvertes. La différence se voit dès qu'on raisonne **sous un `^`** avec une formule variable (par exemple une preuve interne du théorème de la déduction).
+
+**Piste pour la théorie complète.** Passer à la fermeture extensionnelle (règle ω) de la convertibilité de `R` sur les termes clos, par la bisimilarité applicative : la plus grande relation `~` telle que `M ~ N` entraîne `M P ~ N P` pour tout `P` clos, et que deux termes de tête `prop` avec premier argument mal formé soient identifiés. Il faut montrer que `~` est une congruence (méthode de Howe), que les axiomes y sont valides (leurs instances closes sont jointes) et que `I` et `thm bot` y restent distincts. Le point risqué est la règle `E`, qui n'est pas monotone.
+
+## Cohérence de D⁺ : bisimilarité applicative (esquisse)
+
+But : combler l'écart « extensionnalité / ω » laissé par l'argument syntaxique, qui ne montre la cohérence que des instances closes. On construit un modèle observationnel : la théorie de D⁺ᵀ est incluse dans une équivalence ≈ qui sépare `I` de `thm bot`.
+
+### Définitions
+
+- Termes clos : λ-termes sans variable libre, avec les symboles constants (imp, bot, prop, thm, p1..p3, I, ...) et les constructeurs inertes `\$ ; =`.
+- Évaluation de tête faible ⇓ : on réduit par β, η, `I x → x` et les règles R (P, T, H, MP, E). Observables : une abstraction `λx.A`, ou une tête constante bloquée `c M₁ ... Mₙ`.
+- Bisimilarité extensionnelle \~ : la plus grande relation symétrique S sur les termes clos telle que M S N entraîne (E1) pour tout P clos, `M P` S `N P` ; (E2) si M ⇓ `c M⃗`, alors N ⇓ `c N⃗` avec Mᵢ S Nᵢ pour tout i (et symétriquement).
+- Les règles ξ et ω sont incluses par construction : (E1) quantifie sur tous les arguments clos. Deux abstractions égales sur toutes les instances closes sont donc \~, ce qui est exactement ce que demandent les axiomes ouverts `L(x,y) = R'(x,y)`.
+- Sur les termes ouverts : M ≈ N si Mσ \~ Nσ pour toute substitution close σ.
+
+### Lemmes
+
+- **L1 (réduction ⊆ \~).** Si M → N par β, η, `I x → x` ou R, alors M \~ N. Demande confluence et standardisation de λ + R. La confluence vient de Hindley–Rosen (les membres gauches de R sont clos et sans λ). Point à écrire : un lemme de standardisation avec la règle E.
+- **L2 (bonne formation invariante).** « t est une wff » est stable par \~ : une wff est un arbre fini rigide de symboles, donc ses sous-termes sont observés par E2, par induction sur la taille. Vrai aussi pour la clôture de Howe de L4.
+- **L3 (non-trivialité).** `I ≁ thm bot`. On applique les deux termes à `p1` : `I p1 → p1`, constante bloquée de tête `p1` sans argument ; `thm bot p1` est une constante bloquée de tête `thm`. Les têtes diffèrent, donc E2 échoue.
+- **L4 (\~ est une congruence).** Méthode de Howe : on montre que la clôture \~ᴴ est une bisimulation. La non-monotonie de E est sans danger ici, car ses conditions portent sur des arbres de wff finis et rigides (L2). La non-linéarité de MP devient inoffensive modulo \~, puisque deux copies d'un même terme sont \~-équivalentes.
+- **L5 (les axiomes tiennent).** Pour chaque axiome `A_k = B_k` et tous P, Q clos, `A_k P Q` et `B_k P Q` ont un réduit commun. Analyse par cas : P, Q wff ; P ou Q junk ; cas mixtes. On conclut avec L1. C'est la version ouverte de la vérification des 1826 instances closes déjà faite.
+- **L6 (théorie et cohérence).** ≈ est une λη-théorie qui contient les axiomes de D⁺ᵀ, est stable par application, et vérifie `thm bot ≉ I`. Donc `thm bot = I` n'est pas démontrable : D⁺ᵀ est cohérent.
+
+### Statut
+
+- Faits : L2, L3, et L5 (analyse par cas, vérifiée sur 1826 instances closes).
+- Esquissés : L1 et L4.
+- Risques : (a) la standardisation en présence de E, règle non monotone (`prop t Z → prop t ◦` quand t n'est pas une wff) ; (b) la preuve de Howe avec une règle dont la condition est un test de forme, à traiter comme une règle à garde décidable ; (c) le lien avec le système d'origine (identification directe `φ = I`, sans `thm`), non couvert.
+
+### Variante : équivalence contextuelle
+
+Observable « se réduit à `I` ». La congruence est par définition, ω aussi, et `thm bot` est séparé de `I` trivialement. La difficulté se déplace vers le lemme de contexte (il suffit de tester sur des arguments clos).
+
+## Standardisation : analyse et réparation
+
+Suite de la bisimilarité applicative. On garde `thm` (la version d'origine sans `thm` est mise de côté). Notation : M ↠ N = réduction en un nombre quelconque de pas de βη + R. La règle `I x → x` est un cas de β, car I = `[*]` est une abstraction.
+
+### 1. Ce qu'il faut
+
+- **Pour L1** (conversion ⊆ \~) : stabilité des observables. Si M atteint un observable et M ↠ Z, alors Z atteint un observable de même forme, à arguments reliés par ↠.
+- **Pour L4** (Howe) : en plus, une décomposition de tête. Si `L1 L2` atteint un observable, on sait d'où il vient.
+
+### 2. Pourquoi la version naïve échoue
+
+- **(a) « Bloqué » n'est pas stable pour `thm` et `prop`.** `thm p1 ((λz. thm p1) q)` a l'air bloqué, mais se réduit en `thm p1 (thm p1)`, puis (H) en `thm p1 I`. Avec une tête constructeur (`imp`, `bot`, `p1`…) rien de tel : seuls les arguments bougent.
+- **(b) Pas d'orthogonalité.** Les motifs de H et MP sont imbriqués (`thm a (thm b)`) et se chevauchent (MP contient un redex H). Les théorèmes de stratégie de type Huet–Lévy ne s'appliquent pas.
+- **(c) La règle E, telle que je l'avais écrite, est fausse sur des termes non normalisés.** Prenons t = `λx. p1 x`. Ce n'est pas une wff, mais t se réduit par η en `p1`, qui en est une. Or P donne `prop p1 Z → I Z → Z`, alors qu'E donnerait `prop t ◦ ↠ prop p1 ◦ → ◦`. Les résultats Z et ◦ ne sont pas joignables. **Correction nécessaire** : la condition « non wff » doit porter sur une forme normale.
+
+### 3. Réparation (trois changements)
+
+- **(R-a) E stratifiée.** Soit R₀ = βη + P, T, H, MP (sans E), confluent par Hindley–Rosen. La règle devient E′ : `prop t Z → prop t ◦` quand t est **clos, R₀-normal et n'est pas une wff**. La condition est stable : un terme normal ne bouge plus, et un terme clos ne change pas par substitution. E′ remplace l'ancienne E.
+- **(R-b) Observables rigides.**
+  - Obs1 : `K M⃗` avec K un symbole inerte (`imp`, `bot`, `p1`..`p3`, `◦`, constructeurs `;` et `=`, etc.), arguments quelconques.
+  - Obs2 : `d N⃗` avec d ∈ {`thm`, `prop`}, le terme entier étant en forme normale.
+  - Les abstractions ne sont pas observées directement : c'est le rôle de E1.
+- **(R-c) Évaluation non déterministe.** M ⇓ w ssi M ↠ w avec w observable. Aucune stratégie. Un terme dont un argument de `thm` ou `prop` n'a pas de forme normale n'a aucun observable (même classe que Ω).
+
+**Lemme de rigidité.** Un Obs2 est normal, donc n'a aucun réduit. Les réduits de `K M⃗` sont les `K Z⃗` avec M\_i ↠ Z\_i : K est une constante, il n'y a ni redex en tête ni η possible.
+
+### 4. Théorème (L1) : la conversion est incluse dans \~
+
+Hypothèse (C) : λ + R′ est confluent sur les termes clos. Soit ≡ la relation « M et N ont un réduit commun ». C'est une bisimulation.
+
+- **E1.** Si M ↠ Z ↞ N, alors `M P ↠ Z P ↞ N P`.
+- **E2.** Supposons M ↠ `K M⃗` et M ↠ Z ↞ N. Par (C), `K M⃗` et Z ont un réduit commun W. Par rigidité, W = `K W⃗` avec M\_i ↠ W\_i. Comme N ↠ Z ↠ W, N atteint l'observable `K W⃗`, et M\_i ≡ W\_i. Cas Obs2 : `d n⃗` est normal, donc W = `d n⃗` et N ↠ `d n⃗` directement.
+
+Donc ≡ ⊆ \~, et un pas de réduction relie des termes ≡. **Aucune standardisation n'est nécessaire pour L1** : la définition par ↠ (au lieu d'une stratégie) la rend inutile. La difficulté se déplace vers (C) et vers L4.
+
+### 5. Confluence (C) : état
+
+- **R₀ seule.** Membres gauches clos et sans λ, chaque pas diminue la taille (donc Newman). Paires critiques : H/MP, joignables, vérifiées sur le prototype. Commutation avec βη : un redex R clos est insensible à la substitution et au copiage, et aucun membre gauche ne chevauche un redex β ou η (têtes constantes).
+- **E′.** Linéaire à gauche. Chevauchements :
+  - avec P (`prop φ` est un préfixe de `prop t Z`) : exclus, φ wff contre t non wff ;
+  - avec T, H, MP : têtes différentes ;
+  - à l'intérieur de t (clos, R₀-normal) : seuls des redex E′ imbriqués restent possibles, et ils sont joignables ;
+  - à l'intérieur de Z : effacé, les deux branches donnent `prop t ◦`.
+- **À écrire :** le lemme de stratification (la condition R₀-normal de E′ est préservée par les pas E′ internes). Je ne l'ai pas relancé sur le prototype avec E′ : il testait déjà la normalisation avant E, mais je n'ai pas vérifié qu'il suit exactement E′.
+
+### 6. Effet sur L5
+
+- **P et Q normalisants.** On réduit d'abord les arguments vers leurs formes normales. Les règles ne distinguent que « wff ou non » (E′, P) et *quelle* wff (T, H, MP) : les représentants testés (1826 instances) suffisent, à justifier par un argument d'uniformité.
+- **P ou Q sans forme normale.** Les deux membres ont la même tête `prop` bloquée sur un argument qui n'atteint jamais de forme normale. Aucun observable à aucune profondeur applicative : ils sont dans la classe ⊥, et la relation « sans observable à toute profondeur » est une bisimulation.
+
+### 7. Ce qui reste (L4)
+
+- **Décomposition de tête avec symboles définis.** Dans `d n⃗ L2`, l'application peut créer un redex en tête (H et MP demandent que L2 atteigne `thm b`). Plan : traiter `thm` et `prop` comme des constantes à δ-règles de motifs rigides, comme dans les traitements de Howe pour PCF. Les motifs sont des arbres de wff finis, que \~ᴴ préserve par L2.
+- **η.** Il faut garder η dans ↠ pour avoir `λx. p1 x ≈ p1`. Howe demande alors le postponement de η (M ↠ N par βη implique M ↠β·↠η N, classique), à intégrer dans la décomposition de tête. C'est le risque principal.
+
+### Statut
+
+L1 est prouvé sous (C). Le risque (a) de la section précédente (standardisation avec E non monotone) est remplacé par deux points plus précis : le lemme de stratification pour (C), et η/Howe pour L4. J'ai aussi trouvé et corrigé une vraie erreur de la règle E (cas (c)).
+
+## Lemme de stratification : faux tel quel, supprimé en déplaçant E dans le modèle
+
+Cette section remplace (R-a), la règle E′ et le point « à écrire » du §5 de la section « Standardisation ».
+
+### 1. Le lemme tel qu'annoncé est faux
+
+Il s'agissait de montrer que les pas E′ internes préservent la condition « R₀-normal » de E′. Contre-exemple : soit j = `I` (clos, normal, non wff) et t = `λx. (prop I x) x`.
+
+- t est clos, R₀-normal (le corps `prop I x` contient x, donc pas d'η-redex) et non wff.
+- Un pas E′ interne remplace `prop I x` par `prop I ◦`. Le terme devient `λx. (prop I ◦) x`, qui a un η-redex : t′ n'est plus R₀-normal.
+
+Les deux ordres de réduction se rejoignent encore sur cet exemple, mais la preuve par induction du lemme ne tient pas : un pas qui efface un argument peut créer un η-redex. Mieux vaut supprimer le besoin du lemme que le réparer.
+
+### 2. Réparation : E devient une absorption dans l'observation
+
+E n'a jamais été une règle du système D⁺ᵀ. C'était un artifice de ma preuve, pour rendre joignables les instances d'axiomes dont la garde est un terme poubelle. Un modèle a seulement besoin de vérifier les axiomes, donc on peut loger cet artifice dans le modèle.
+
+- **Système de réécriture : R₀ seul** (βη + P, T, H, MP). Confluent par Hindley–Rosen, sans condition sur les formes normales. Plus de stratification, plus de E′.
+- **Observable Obs3 (remplace l'ancien Obs2 pour `prop`).** Un terme `prop t Z⃗` où t est clos, normal et non wff, avec `prop t` normal et Z⃗ quelconque (éventuellement vide). L'observation ne retient que t : les arguments suivants sont ignorés.
+- **Clause E2 pour Obs3.** Si M ⇓ `prop t Z⃗`, alors N ⇓ `prop t′ Z⃗′` avec t \~ t′ (les deux sont non wff par L2), et symétriquement. Aucune contrainte sur Z⃗ et Z⃗′.
+- **Obs1 et Obs2 pour `thm` inchangés.**
+
+Cohérence avec E1 : appliquer `prop t` ou `prop t Z` à un argument W redonne un Obs3 de même t, donc l'absorption est compatible avec la clôture applicative.
+
+### 3. Les preuves se simplifient
+
+- **Rigidité.** Un Obs3 `prop t Z⃗` n'a pour réduits que les `prop t W⃗` avec Z\_i ↠ W\_i : t est normal, et aucune règle de R₀ n'a `prop` en tête avec un argument non wff.
+- **L1.** Même preuve qu'avant. Pour Obs3 : si M ↠ `prop t Z⃗` et M ↠ Z′ ↞ N, la confluence de R₀ donne W commun. Rigidité : W = `prop t W⃗`. Alors N ↠ `prop t W⃗`, observable de même t (et t \~ t par réflexivité).
+- **L3** (I ≁ thm bot) : inchangé.
+- **L5.** Les deux membres d'un axiome, instanciés en P, Q clos, ont même forme normale **modulo absorption** (on remplace tout `prop t Z⃗` où t est normal non wff par `prop t`). Si P ou Q n'a pas de forme normale : classe ⊥, comme avant.
+
+### 4. Vérification sur le prototype (synt3.py)
+
+Regles = R₀ seul. Instances égalité modulo absorption à la place de joignabilité.
+
+- Confluence de R₀ : 1264 termes de test, 0 non confluent (mêmes termes que pour synt2, sans E).
+- Axiomes : 1826 instances (MP, K, PIMP, RPA, S ; wff et poubelles dont `I` et `thm bot`), **0 instance en échec** modulo absorption.
+- `thm bot` reste en forme normale, distincte de `I`.
+
+### 5. Ce que ça change pour L4
+
+- Howe : la clause Obs3 est simple. La non-monotonie de E disparaît, car l'absorption ne teste que « t est normal non wff », invariant par \~ (L2).
+- Il reste les deux points de la section précédente : décomposition de tête avec `thm` (δ-règles à motifs rigides), et postponement de η.
+
+### Statut
+
+Le lemme de stratification n'existe plus : la confluence (C) se réduit à Hindley–Rosen pour R₀. Je n'ai pas écrit en toutes lettres la preuve de commutation de R₀ avec βη (esquissée au §5 précédent : membres gauches clos, sans λ, têtes constantes). Le modèle est plus grossier que la théorie (il identifie `prop t X` et `prop t Y` pour t poubelle), ce qui est sans danger tant qu'il vérifie les axiomes et sépare `I` de `thm bot`.
+
+## L4 : congruence de \~ (méthode de Howe) — diagnostic et nouvelle définition
+
+Cette section corrige deux points des sections précédentes : l'absorption négative (module « Lemme de stratification ») et le plan « postponement de η » du §7 de « Standardisation ». Elle ne contient pas de preuve achevée : elle établit pourquoi le plan précédent ne peut pas passer par Howe, et propose une définition qui évite les obstacles.
+
+### 1. Pourquoi la congruence est indispensable
+
+Les axiomes sont des équations entre termes clos. Par application (règle de congruence du système) on en dérive les instances avec des variables : `A a b = B a b`, puis, par ^a, l'équation entre abstractions. La preuve de correction, par récurrence sur les dérivations, demande donc que ≈ soit stable par application et par abstraction. Aucun contournement.
+
+### 2. Howe remplace la standardisation
+
+Correction de ce que j'avais annoncé : le théorème de normalisation de tête n'est pas nécessaire. Howe procède ainsi :
+
+- On définit la clôture ≲ᴴ de la similarité ≲ par induction sur la structure du terme (clauses Var, Const, Abs, App), avec ≲ᴴ ∘ ≲ ⊆ ≲ᴴ.
+- **Lemme de réduction à gauche (LR)** : si M → M′ (un pas, n'importe où dans M) et M ≲ᴴ N, alors M′ ≲ᴴ N. Preuve par induction sur la dérivation de M ≲ᴴ N.
+- **Lemme clé** : si M ≲ᴴ N et M atteint une observation, alors N atteint une observation compatible, avec arguments reliés par ≲ᴴ. Preuve par récurrence sur la longueur de la réduction de M, en s'appuyant sur LR à chaque pas, quel que soit l'ordre des pas.
+- Conclusion : ≲ᴴ ⊆ ≲, donc ≲ est une congruence. Puis ≈ = ≲ ∩ ≳ (le langage est déterministe à ≡ près).
+
+LR passe pour un pas β (par substitutivité de ≲ᴴ et E1 sur des arguments clos), et pour un pas de R₀ en racine, par un lemme de données closes : si un arbre fini t est ≲ᴴ B, alors B se comporte comme t, nœud par nœud (récurrence sur la taille de t).
+
+### 3. Trois obstacles
+
+- **(O1) η.** LR pour un pas η demande de déduire A ≲ᴴ N de « pour tout Q clos, A Q ≲ᴴ N Q ». Ce n'est pas dérivable : ≲ᴴ est défini par la structure du terme, il n'est pas extensionnel. Donc η ne peut pas figurer dans la réduction utilisée par Howe.
+- **(O2) Le test « wff » doit être invariant par η.** Si η n'est que sémantique, `λx. p1 x` est un terme normal non wff, donc absorbé, alors que `p1` donne `prop p1 Z → Z`. Mais le système contient η (βη est dans `red`), donc `prop (λx. p1 x) = prop p1` y est dérivable. Le test d'être une wff doit passer par l'observation de l'argument, pas par sa forme syntaxique.
+- **(O3) L'absorption est une observation négative.** « t n'est pas une wff » n'est pas monotone pour une similarité. Exemple : `imp a Ω` n'est pas une wff, mais `imp a Ω ≲ imp a b` (Ω ≲ tout), et `imp a b` est une wff. L'observation absorbée de `prop (imp a Ω)` ne se transfère pas à `prop (imp a b) ↠ I`. Howe (version similarité) exige des observations monotones.
+
+### 4. Nouvelle définition : observations positives, par évidence
+
+- **Constantes génériques.** On réserve des constantes ⋆₁, ⋆₂, … qui n'apparaissent dans aucun terme de départ. Un terme M a l'observation (K, Q⃗) s'il existe k et des génériques frais tels que M ⋆₁…⋆ₖ ↠ K Q⃗ ⋆₁…⋆ₖ, où ↠ n'utilise que β et les règles δ ci-dessous. L'ensemble des observations est invariant par η par construction : `λx. K a x` et `K a` ont les mêmes observations à tout niveau k.
+- **Évidence d'un terme t** : trois classes, toutes positives (conservées vers le haut par ≲).
+  - wff(φ) : t a l'observation (imp, \[t₁, t₂\]) avec t₁, t₂ d'évidence wff(a), wff(b), ou (bot, \[\]), ou (p\_i, \[\]). Définition inductive, donc finie.
+  - poubelle : t a une observation (K, Q⃗) avec K hors {imp, bot, p\_i}, ou une arité incorrecte (par exemple `imp a`), ou un sous-arbre poubelle à profondeur finie.
+  - sinon : aucune évidence (le terme est ⊥ pour `prop` et `thm`).
+- **Règles δ par évidence.**
+  - `prop t ⇒ I` si t a l'évidence wff(φ) ; `thm t ⇒ I` si t a l'évidence wff(φ) avec φ tautologie.
+  - H et MP : mêmes conditions, sur les évidences des arguments.
+  - `prop t Z⃗` avec t poubelle : observation (prop, ♮), qui ne retient que la tête et ignore t et Z⃗. Elle est positive, car l'évidence « poubelle » est conservée par ≲.
+  - Pour t sans évidence : aucune observation.
+- **Clauses de similarité.** E1 inchangé (pour tout P clos, M P ≲ N P). E2 : si M a l'observation (K, Q⃗), alors N a l'observation (K, Q⃗′) avec Q\_i ≲ Q′\_i.
+- **η** devient un théorème : `λx. A x ≈ A`, car les deux ont les mêmes observations à tout niveau.
+
+Ce que ça règle : (O1) aucun pas η dans LR ; (O2) le test wff passe par l'observation, donc invariant par η ; (O3) les trois classes d'évidence sont positives, donc compatibles avec Howe. La substitution de termes à une constante générique préserve les réductions, car aucun membre gauche de R₀ ne mentionne de générique.
+
+### 5. Ce qui reste à prouver
+
+- **L1 pour la nouvelle sémantique** : la conversion βη + R₀ (en tant que relation de conversion) est incluse dans ≲. Il faut que les pas R₀ littéraux soient des cas des règles δ par évidence (immédiat : un arbre littéral a l'évidence correspondante), et η par le théorème ci-dessus.
+- **LR pour une règle δ** : généraliser le lemme de données closes aux évidences. Si t a l'évidence φ et t ≲ᴴ B, alors B a l'évidence φ.
+- **Cas de base du lemme clé** pour les observations ordinaires et pour l'observation absorbée.
+- **L3 et L5 pour la nouvelle ≈.** Le prototype (synt3.py) couvre la couche du premier ordre (wff / poubelle) ; il ne couvre pas les termes avec λ.
+- Passage de ≲ à ≈ = ≲ ∩ ≳ (déterminisme à ≡ près).
+
+### Statut
+
+Aucun théorème nouveau n'est démontré ici. J'ai établi que l'absorption négative combinée à η dans la réduction est incompatible avec la méthode de Howe, et que la standardisation n'est pas nécessaire. La définition du §4 est cohérente avec les trois obstacles, mais ses lemmes (§5) ne sont pas encore écrits. Risque principal : la clause « poubelle » doit rester positive quand l'arbre contient des termes divergents.
+
+## Cohérence de D⁺ᵀ : preuve par modèle (domaines de Scott)
+
+En essayant d'écrire les lemmes de Howe, j'ai vu qu'un modèle sémantique donne la cohérence de D⁺ᵀ directement, sans réécriture, sans bisimilarité, sans standardisation. Les sections « bisimilarité applicative », « Standardisation », « Lemme de stratification » et « L4 : Howe » ne sont plus nécessaires pour la cohérence. Je les laisse comme trace de l'exploration.
+
+### 1. Énoncé
+
+**Théorème.** Il existe un modèle M de λβη dans lequel tous les axiomes de D⁺ᵀ sont vrais pour tout environnement, et dans lequel `thm bot` ≠ `I`. Donc, si les règles du système sont correctes pour M (§5), `thm bot = I` n'est pas dérivable.
+
+### 2. Construction
+
+- **Le domaine T des arbres partiels.** Signature Σ : `imp` (arité 2), `bot`, `p1`, `p2`, `p3` (arité 0), plus un symbole inerte par autre constante du système (`;`, `=`, etc.). T = arbres sur Σ dont les feuilles peuvent être ⊥, ordonnés par remplacement de ⊥. C'est un cpo pointé dénombrable. Un arbre total fini est compact et maximal : ↑w = {w}, donc c'est un ouvert de Scott.
+- **Le modèle D = D∞.** On prend D₀ = T, e₀(d) = λx.d, p₀(f) = f(⊥), et D\_{n+1} = \[D\_n → D\_n\]. La limite inverse D∞ vérifie D∞ ≅ \[D∞ → D∞\] dans la catégorie des ω-cpos (Scott, Plotkin, Smyth–Plotkin). C'est donc un modèle extensionnel de λβη, avec application continue, monotone, et ⊥ x = ⊥. T est un rétracte de D : il y a ι : T → D et r : D → T avec r∘ι = id et ι(⊥) = ⊥.
+- **Constantes.** `imp` = Ψ(λa. Ψ(λb. ι(imp(r a, r b)))). `bot`, `p_i` et les symboles inertes : ι de l'arbre correspondant (les symboles d'arité n > 0 comme `imp`). Alors r(`imp a b`) = imp(r a, r b).
+- **Gardes.**
+  - `prop` = Ψ(λd. I si r(d) est une wff totale, ⊥ sinon).
+  - `thm` = Ψ(λd. I si r(d) est une tautologie classique totale (bot = faux), ⊥ sinon).
+  - Ce sont des éléments de D car l'ensemble des wff totales et celui des tautologies sont ouverts.
+
+**Lemme (continuité).** Soit U un ouvert de T formé d'arbres totaux. Alors g(d) = I si r(d) ∈ U, ⊥ sinon, est continue. Preuve : monotone, car si r(d) ∈ U (maximal) et d ⊑ d′, alors r(d′) = r(d) ∈ U, d'où g(d) = I = g(d′), et g(d) = ⊥ ⊑ g(d′) sinon. Pour une chaîne dirigée d\_i de sup d avec r(d) ∈ U : r est continue, donc r(d) = sup r(d\_i) est un arbre compact, donc égal à un r(d\_i), et g(d\_i) = I = g(d) pour ce i. ∎
+
+La monotonie vient de ce que les non-wff sont envoyées sur ⊥, le plus bas des résultats : c'est ce qui remplace l'absorption négative qui coinçait Howe.
+
+### 3. Vérification des axiomes
+
+Soient a, b, c des éléments quelconques de D (environnement quelconque) et w\_a = r(a), etc.
+
+- **Garde non wff.** Si r(a) n'est pas une wff totale, `prop a` = ⊥, donc `prop a (…)` = ⊥ des deux côtés de l'équation. Idem pour b, c.
+- **Gardes wff.** `prop a` = `prop b` = I, et il reste à comparer les corps. Chaque corps est calculé par les arbres r(…), qui sont totaux.
+  - **PBOT** : `prop bot` = I, car bot est une wff totale.
+  - **PIMP** : `imp a b` est une wff totale, donc `prop (imp a b)` = I.
+  - **AK, AS, RPA** : le corps est `thm φ` avec φ tautologie classique (AK, AS, double négation), donc I, ce qui est le membre droit.
+  - **MP** (équation `thm (imp a b) (thm a (thm b)) = thm (imp a b) (thm a I)`) :
+    - imp w\_a w\_b tautologie et w\_a tautologie : alors w\_b tautologie, donc les deux membres valent I·(I·I…) = I (membre gauche : I (I (I)) = I ; membre droit : I (I I) = I) ;
+    - imp w\_a w\_b tautologie et w\_a non tautologie : `thm a` = ⊥, les deux membres valent ⊥ ;
+    - imp w\_a w\_b non tautologie : `thm (imp a b)` = ⊥, les deux membres valent ⊥.
+
+(Les atomes : `prop p_i` = I, car p\_i est une wff totale.)
+
+### 4. Non-trivialité
+
+r(bot) = bot est total, wff, non tautologie, donc `thm bot` = ⊥. Or I ≠ ⊥ : appliqués à ι(bot), I donne ι(bot) et ⊥ donne ⊥, qui diffèrent. Donc `thm bot` ≠ I dans M.
+
+### 5. Correction des règles (à relire)
+
+On montre par récurrence sur les dérivations que, pour toute preuve x de conclusion (L, R), les termes L et R ont la même valeur dans M pour tout environnement.
+
+- Réflexivité, β, η, application et abstraction (ξ) : M est un modèle extensionnel de λβη.
+- Transitivité généralisée `;` avec réduction : l'égalité dans M est transitive, et la réduction βη (avec `I x → x`) est valide dans M.
+- Application de conclusions composante par composante (`a (b = c)` a pour conclusion celle de `a b = a c`) : M valide la congruence.
+- Axiomes : §3.
+
+Point à relire : la preuve suppose que les règles du système sont exactement celles ci-dessus, et que `red` n'inclut que βη. Je l'ai vérifié sur le résumé que j'ai du système, pas sur le texte complet des définitions.
+
+### 6. Conséquences
+
+- **Correction logique** : si `thm φ = I` est dérivable pour une wff close φ, alors φ est une tautologie classique. Réciproquement (complétude), chaque tautologie se dérive depuis les axiomes de Hilbert par MP (à vérifier).
+- **Lien avec le théorème négatif** : il excluait un modèle des gardes inconditionnelles. Avec les gardes strictes, M existe : une garde échoue en donnant ⊥, pas I.
+- **ω et équations ouvertes** : automatiquement valides, car M est un vrai modèle λ (pas besoin de règle ω ni de bisimilarité).
+
+### 7. Ce qui reste
+
+- Citer précisément les résultats classiques utilisés : D∞ sur un cpo pointé quelconque est un modèle de λβη, et D₀ en est un rétracte.
+- Relire §5 avec les définitions exactes de `;`, de `red` et de conclusion.
+- **Version d'origine sans `thm`** (identification directe φ = I) : la construction ne s'applique pas telle quelle, car une formule vraie devrait valoir I, alors qu'ici les wff sont des arbres injectifs. Il faudrait un modèle où les formules sont des valeurs de vérité. Non traité.
+
 ## Suites possibles
 
 - Rédiger en détail les lemmes techniques A2 à A5 (indices de De Bruijn).
