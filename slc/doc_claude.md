@@ -279,7 +279,7 @@ Dans tous les exemples, a, b, c, f, g et t sont des symboles distincts. Les pare
 
 ### 6. Points à trancher
 
-- Décidé : précédence décroissante `$`, puis `=`, puis `;`. Le placement de l'application entre `$` et `=`, et l'associativité à gauche de `;`, sont des compléments à confirmer.
+- Décidé : précédence décroissante `$`, puis `=`, puis `;`. Confirmé par l'auteur : `$ a = b` équivaut à `($ a) = b` ; plusieurs `;` consécutifs se traitent de gauche à droite (`a ; b ; c` équivaut à `(a ; b) ; c`) ; `& nom expression` définit nom comme abréviation de expression ; `^x` porte sur l'expression qui suit immédiatement (`^x a b` équivaut à `(^x a) b`, donc `^a ^b (e)` demande des parenthèses autour de e).
 - Décidé : βη. La règle η ajoute l'extensionnalité pour les fonctions.
 - Décidé : version partielle (section 2) ; la version à budget (section 4) reste une variante possible.
 - Décidé : les arguments de `=` sont des expressions quelconques. left et right peuvent donc contenir des nœuds inertes `=`, `;` ou `$`.
@@ -722,6 +722,8 @@ D est donc un cadre logique de type LF/Isabelle Pure : formules profondes, démo
 
 ### Risques et points ouverts
 
+*Mise à jour. Les risques listés ci-dessous (standardisation avec la règle E, preuve de Howe, extensionnalité et équations ouvertes) concernaient l'approche syntaxique, remplacée par la preuve par modèle de Scott ; le lien avec la version d'origine sans `thm` est mis de côté. Points réellement ouverts : (1) le cas D₀ = T de la construction de D∞ (cpo pointé non treillis), non relu dans le texte original de Scott, et la référence Barendregt chap. 18 non vérifiée ; (2) une relecture complète du §5 de la preuve par modèle contre les définitions exactes du système, les tests ne couvrant qu'une partie des règles.*
+
 - **Axiomes inconditionnels.** `prop p X = I` vaut pour tout terme `p`, même mal formé, alors qu'une règle de Horn ne s'applique que si `prop p = I` est prouvé. La théorie D est donc plus forte que la voie A ; la cohérence ne se déduit pas de la preuve de solidité de A.
 - **Curry.** Pour `p = Y (^p imp p bot)`, le raisonnement de Curry exige `prop p = I`, qui exige elle-même `prop p = I`. Les gardes bloquent donc le paradoxe, à condition de ne **jamais** poser d'axiome `prop` sur des termes arbitraires. C'est un argument informel.
 - **Axiomes non linéaires** (`p` apparaît plusieurs fois) : pas de preuve de cohérence immédiate par confluence. Un modèle, ou une traduction vers la voie A, reste à trouver.
@@ -759,6 +761,8 @@ Remarque de l'auteur : a (b = c) démontre a b = a c (a démontre a = a, et l'ap
 **Statut.** La cohérence de D⁺ n'est pas démontrée. Deux pistes : un modèle (atomes interprétés par des valeurs de vérité, `imp` par l'application, `prop` strict ; reste à montrer que `prop` est représentable), ou un argument syntactique (système de réécriture orthogonal).
 
 ### Cohérence de D⁺ : argument syntaxique (esquisse)
+
+*Section remplacée : la cohérence de D⁺ᵀ est désormais établie par la section « Cohérence de D⁺ᵀ : preuve par modèle ». Conservée comme trace de l'exploration.*
 
 **Principe.** On montre qu'un système de réécriture `R` est confluent et que chaque instance d'axiome a ses deux membres joignables dans `R`. Alors `=_A` est contenue dans la convertibilité de `R`, et tout couple de formes normales distinctes est non égal.
 
@@ -799,6 +803,8 @@ Tout ceci reste une esquisse empirique, pas une preuve.
 
 ### D⁺ : η, arités et le vrai obstacle
 
+*Section remplacée (voir la preuve par modèle). Conservée comme trace de l'exploration.*
+
 **Correction.** La première version de `E` exceptait `I`. Une instance d'axiome en `t = I` n'était alors pas joignable. Avec `E` sur tout terme non convertible à une formule, les 1 826 instances testées sont joignables.
 
 **Arités : pas un obstacle.** Les règles de `R` (P, T, H, MP) sont closes, sans variable ni λ, et chacune réduit la taille du terme : `R` termine. La confluence locale se réduit à une analyse finie de paires critiques (T/H, T/MP, H/MP, H/H, `E` contre les autres, `E` ne chevauchant jamais P puisque sa garde exclut les formules). Par Newman, `R` est confluent, que `thm` soit appliqué à un ou à deux arguments : les termes sont des arbres binaires d'application. Aucun théorème de curryfication (Kahrs, Kennaway et al.) ni de Müller n'est nécessaire.
@@ -815,6 +821,8 @@ Tout ceci reste une esquisse empirique, pas une preuve.
 **Piste pour la théorie complète.** Passer à la fermeture extensionnelle (règle ω) de la convertibilité de `R` sur les termes clos, par la bisimilarité applicative : la plus grande relation `~` telle que `M ~ N` entraîne `M P ~ N P` pour tout `P` clos, et que deux termes de tête `prop` avec premier argument mal formé soient identifiés. Il faut montrer que `~` est une congruence (méthode de Howe), que les axiomes y sont valides (leurs instances closes sont jointes) et que `I` et `thm bot` y restent distincts. Le point risqué est la règle `E`, qui n'est pas monotone.
 
 ## Cohérence de D⁺ : bisimilarité applicative (esquisse)
+
+*Section remplacée (voir la preuve par modèle). Conservée comme trace de l'exploration.*
 
 But : combler l'écart « extensionnalité / ω » laissé par l'argument syntaxique, qui ne montre la cohérence que des instances closes. On construit un modèle observationnel : la théorie de D⁺ᵀ est incluse dans une équivalence ≈ qui sépare `I` de `thm bot`.
 
@@ -846,6 +854,8 @@ But : combler l'écart « extensionnalité / ω » laissé par l'argument syntax
 Observable « se réduit à `I` ». La congruence est par définition, ω aussi, et `thm bot` est séparé de `I` trivialement. La difficulté se déplace vers le lemme de contexte (il suffit de tester sur des arguments clos).
 
 ## Standardisation : analyse et réparation
+
+*Section remplacée (voir la preuve par modèle). Conservée comme trace de l'exploration.*
 
 Suite de la bisimilarité applicative. On garde `thm` (la version d'origine sans `thm` est mise de côté). Notation : M ↠ N = réduction en un nombre quelconque de pas de βη + R. La règle `I x → x` est un cas de β, car I = `[*]` est une abstraction.
 
@@ -906,6 +916,8 @@ L1 est prouvé sous (C). Le risque (a) de la section précédente (standardisati
 
 ## Lemme de stratification : faux tel quel, supprimé en déplaçant E dans le modèle
 
+*Section remplacée (voir la preuve par modèle). Conservée comme trace de l'exploration.*
+
 Cette section remplace (R-a), la règle E′ et le point « à écrire » du §5 de la section « Standardisation ».
 
 ### 1. Le lemme tel qu'annoncé est faux
@@ -953,6 +965,8 @@ Regles = R₀ seul. Instances égalité modulo absorption à la place de joignab
 Le lemme de stratification n'existe plus : la confluence (C) se réduit à Hindley–Rosen pour R₀. Je n'ai pas écrit en toutes lettres la preuve de commutation de R₀ avec βη (esquissée au §5 précédent : membres gauches clos, sans λ, têtes constantes). Le modèle est plus grossier que la théorie (il identifie `prop t X` et `prop t Y` pour t poubelle), ce qui est sans danger tant qu'il vérifie les axiomes et sépare `I` de `thm bot`.
 
 ## L4 : congruence de \~ (méthode de Howe) — diagnostic et nouvelle définition
+
+*Section remplacée (voir la preuve par modèle). Conservée comme trace de l'exploration.*
 
 Cette section corrige deux points des sections précédentes : l'absorption négative (module « Lemme de stratification ») et le plan « postponement de η » du §7 de « Standardisation ». Elle ne contient pas de preuve achevée : elle établit pourquoi le plan précédent ne peut pas passer par Howe, et propose une définition qui évite les obstacles.
 
@@ -1051,7 +1065,15 @@ Soient a, b, c des éléments quelconques de D (environnement quelconque) et w\_
 - **Le test discrimine.** L'axiome pris isolément, `thm b = [*]`, est faux pour 71 éléments sur 148. La conclusion de MP sans ses hypothèses, `thm (imp a b) (thm a (thm b)) = [*]`, est fausse pour 15 975 couples. C'est pourquoi le §5 raisonne sur les clauses entières.
 - **Limite.** Ce test valide le calcul par cas, pas l'existence du modèle D∞ (voir §7).
 
-**Conclusions attendues des clauses** (à comparer avec la sortie du système, en indices de De Bruijn). Pour MP, `^a ^b prop a (prop b (thm (imp a b) (thm a (thm b = [*]))))` : gauche `[[prop '* (prop * (thm (imp '* *) (thm '* (thm *))))]]`, droite `[[prop '* (prop * (thm (imp '* *) (thm '* [*])))]]`. Pour AK, `^a ^b prop a (prop b (thm (imp a (imp b a)) = [*]))` : gauche avec `thm (imp '* (imp * '*))`, droite avec `[*]` à la place. Si la sortie diffère, le §3 vérifie la mauvaise équation.
+**Conclusions attendues des clauses** (à comparer avec la sortie du système ; parenthèses obligatoires après `^a`, car `^x a b` équivaut à `(^x a) b`). Pour chaque clause : expression, puis conclusion gauche, puis conclusion droite.
+
+- **MP** : `^a ^b (prop a (prop b (thm (imp a b) (thm a (thm b = [*])))))` ; gauche `[[prop '* (prop * (thm (imp '* *) (thm '* (thm *))))]]` ; droite `[[prop '* (prop * (thm (imp '* *) (thm '* [*])))]]`.
+- **AK** : `^a ^b (prop a (prop b (thm (imp a (imp b a)) = [*])))` ; gauche `[[prop '* (prop * (thm (imp '* (imp * '*))))]]` ; droite `[[prop '* (prop * [*])]]`.
+- **AS** : `^a ^b ^c (prop a (prop b (prop c (thm (imp (imp a (imp b c)) (imp (imp a b) (imp a c))) = [*]))))` ; gauche `[[[prop ''* (prop '* (prop * (thm (imp (imp ''* (imp '* *)) (imp (imp ''* '*) (imp ''* *))))))]]]` ; droite `[[[prop ''* (prop '* (prop * [*]))]]]`.
+- **RPA** : `^a (prop a (thm (imp (imp (imp a bot) bot) a) = [*]))` ; gauche `[prop * (thm (imp (imp (imp * bot) bot) *))]` ; droite `[prop * [*]]`.
+- **PIMP** : `^a ^b (prop a (prop b (prop (imp a b) = [*])))` ; gauche `[[prop '* (prop * (prop (imp '* *)))]]` ; droite `[[prop '* (prop * [*])]]`.
+
+Si la sortie diffère, le §3 vérifie la mauvaise équation.
 
 ### 4. Non-trivialité
 
@@ -1100,7 +1122,21 @@ Sur les trois derniers points, left, right et `;` se comportent comme ma preuve 
 
 **Tests encore possibles.** `(f = g) ; ([g *] = h)` : j'attends `f = h`, car `[g *]` se contracte en `g`. Et la version de la dérivation de décharge précédée de l'opérateur de réduction : j'attends `c = [*]`.
 
+## Complétude de D⁺ᵀ et test de bout en bout
+
+**Test de bout en bout (par l'auteur).** Une dérivation de 60 définitions `& nom (expr).` de `thm (imp p1 p1) = [*]` (clauses AS, AK, MP, PIMP, P1, gardes déchargées) a été exécutée sur le système de l'auteur : la conclusion obtenue est `thm (imp p1 p1) = [*]`, comme prévu.
+
+**Énoncé.** Pour toute tautologie classique φ sur `imp`, `bot`, `p1..p3`, il existe une expression de conclusion `(thm φ, [*])`.
+
+**Lemme 1 (décharge).** Soit une expression de conclusion `(G₁(…(Gₙ X)), G₁(…(Gₙ Y)))` et des preuves `gᵢ` de conclusion `(Gᵢ, [*])`, les `Gᵢ` étant de la forme `prop ψ` ou `thm ψ` avec ψ normal. Pour chaque garde, `$(g Y)` conclut `(G Y, Y)`. Un `;` (cas a≡c, prioritaire) avec `$(g X)` donne `(G Y, X)`, un second avec `$(g Y)` donne `(X, Y)`. En itérant, on obtient une expression de conclusion `(X, Y)`.
+
+**Lemme 2 (bonne formation).** Pour toute formule ψ, il existe une preuve de `(prop ψ, [*])` : axiomes pour les atomes et `bot`; pour `imp a b`, `$(PIMP a b)` déchargé par les preuves de `prop a` et `prop b` (Lemme 1).
+
+**Preuve de l'énoncé.** Les axiomes AK, AS, RPA (`imp (imp (imp a bot) bot) a`) avec MP sont complets pour la logique classique. Soit une suite de Hilbert de φ. Par récurrence, chaque formule ψ de la suite reçoit une preuve de `(thm ψ, [*])` : une instance d'axiome s'obtient par `$(AK a b)`, `$(AS a b c)` ou `$(RPA a)` déchargé par les gardes `prop` (Lemmes 1 et 2); un pas MP s'obtient par `$(MP a b)` déchargé dans l'ordre par `prop a`, `prop b`, la preuve de `thm (imp a b)` et celle de `thm a`. Avec partage des preuves de `prop`, la taille est O(n·m) pour n formules de taille ≤ m.
+
+**Réciproque.** Si `thm φ = [*]` est dérivable, φ est une tautologie, par le modèle de Scott : `thm φ = I` exactement quand φ est une tautologie. D⁺ᵀ démontre donc exactement les tautologies classiques.
+
 ## Suites possibles
 
 - Rédiger en détail les lemmes techniques A2 à A5 (indices de De Bruijn).
-- Voie A explorée (sortes et équations conditionnelles), voie D esquissée (cadre logique). Restent : voie B (plongement profond), voie C (quantificateurs par calcul), la cohérence de D, et les points ouverts des sections « Voie A » et « Voie D ».
+- Voie A explorée (sortes et équations conditionnelles), voie D esquissée (cadre logique). La cohérence de D⁺ᵀ est établie par un modèle de Scott (section « Cohérence de D⁺ᵀ : preuve par modèle »). Les tests des clauses et un test de bout en bout (thm (imp p1 p1) = \[\*\]) ont été validés sur le système de l'auteur, et la complétude de D⁺ᵀ est établie (section « Complétude de D⁺ᵀ et test de bout en bout »). Restent les points ouverts des sections « Voie A » et « Voie D ». Les voies A, B et C et la version sans thm sont mises de côté pour l'instant.
