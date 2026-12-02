@@ -2,6 +2,8 @@
 
 Dec 2, 2026 · @Jacques
 
+Jacques Bailhache · jacques.bailhache@gmail.com
+
 ## Résumé
 
 La logique démonstrative est un formalisme minimal où toute expression du λ-calcul non typé (indices de De Bruijn) est une démonstration dont la conclusion, une égalité, est calculée par βη-réduction et deux projections : vérifier une démonstration, c'est la réduire, sans vérificateur de types séparé. Une logique y est un jeu d'axiomes écrit dans le formalisme. Nous définissons le mécanisme de base (huit formes syntaxiques) et démontrons sa solidité par rapport à la théorie équationnelle du λ-calcul. Nous l'illustrons par la théorie des monoïdes et par la logique propositionnelle classique, dont nous démontrons la complétude et dont nous esquissons la cohérence par un modèle de Scott. Pour un fragment explicite, nous montrons que la réduction termine en un nombre de pas borné par le nombre d'arguments, résultat vérifié mécaniquement. Le noyau fait 72 lignes dans notre réimplémentation Python, au prix de démonstrations environ douze fois plus longues qu'en style de Hilbert. La complétude du mécanisme de base et l'extension aux quantificateurs restent ouvertes.
@@ -402,22 +404,20 @@ Ce qui n'est pas fait :
 
 ## Remerciements et usage de l'IA
 
-*\[Texte à confirmer par l'auteur.\]* Le système, ses choix de conception et l'implémentation sont de l'auteur. La rédaction de plusieurs démonstrations (confluence, solidité, normalisation, modèle de cohérence), la réimplémentation Python et les scripts de vérification ont été réalisés avec l'aide de Claude (Anthropic), puis testés sur l'implémentation de l'auteur. L'auteur est responsable du contenu.
+Le système, ses choix de conception et l'implémentation sont de l'auteur. La rédaction de plusieurs démonstrations (confluence, solidité, normalisation, modèle de cohérence), la réimplémentation Python et les scripts de vérification ont été réalisés avec l'aide de Claude (Anthropic), puis testés sur l'implémentation de l'auteur. L'auteur est responsable du contenu. Ce rapport est publié sous licence Creative Commons CC BY 4.0.
 
 ## Références
-
-*Les références marquées † sont écrites de mémoire et sont à vérifier avant dépôt.*
 
 1. H. P. Barendregt, W. Dekkers et M. W. Bunder, *Systems of illative combinatory logic complete for first order propositional and predicate calculus*, Journal of Symbolic Logic 58(3), 1993, pp. 769-788 (« Barendregt, Bunder et Dekkers » dans le texte).
 2. W. Dekkers, M. W. Bunder et H. P. Barendregt, *Completeness of the propositions-as-types interpretation of intuitionistic logic into illative combinatory logic*, Journal of Symbolic Logic 63(3), 1998, pp. 869-890.
 3. L. Czajka, *Higher-order illative combinatory logic*, arXiv:1202.3672.
-4. † M. Färber, *Safe, fast, concurrent proof checking for the lambda-Pi calculus modulo rewriting* (Kontroli), arXiv:2102.08766.
+4. M. Färber, *Safe, fast, concurrent proof checking for the lambda-Pi calculus modulo rewriting* (Kontroli), arXiv:2102.08766.
 5. H. P. Barendregt, *The Lambda Calculus: Its Syntax and Semantics*, North-Holland, 1984.
 6. D. Scott, *Continuous lattices*, 1972 ; M. B. Smyth et G. D. Plotkin, *The category-theoretic solution of recursive domain equations*, SIAM J. Comput. 11(4), 1982 ; G. D. Plotkin, *Tω as a universal domain*, J. Comput. System Sci. 17, 1978.
 7. A. Salibra et al., arXiv:0904.4756 (objets réflexifs et modèles du λ-calcul) ; arXiv:1906.05729 ; arXiv:2301.12405 (th. 5.1.16) ; notes de cours CS611, Cornell, 2006.
-8. † M. Takahashi, *Parallel reductions in λ-calculus*, Information and Computation 118(1), 1995.
-9. † M. H. A. Newman, *On theories with a combinatorial definition of « equivalence »*, Annals of Mathematics 43, 1942.
-10. † S. Artemov, *Explicit provability and constructive semantics*, Bulletin of Symbolic Logic 7(1), 2001 (logique des preuves, sans lien avec le présent système).
+8. M. Takahashi, *Parallel reductions in λ-calculus*, Information and Computation 118(1), 1995.
+9. M. H. A. Newman, *On theories with a combinatorial definition of « equivalence »*, Annals of Mathematics 43, 1942.
+10. S. Artemov, *Explicit provability and constructive semantics*, Bulletin of Symbolic Logic 7(1), 2001 (logique des preuves, sans lien avec le présent système).
 
 ## Annexe A. Confluence de βη avec constructeurs inertes
 
@@ -449,7 +449,7 @@ C'est la confluence classique de βη (Church-Rosser), dont la preuve suit le sc
 
 ## Annexe B. Scripts de vérification
 
-*\[À déposer avec ce rapport, par exemple sur Zenodo ou un dépôt Git.\]*
+*Ces scripts sont à déposer avec ce rapport, par exemple sur Zenodo. Ils sont placés sous licence MIT (fichier LICENSE du dépôt).*
 
 | Fichier | Rôle |
 | --- | --- |
