@@ -4,6 +4,8 @@ Nov 28, 2026 · @Jacques
 
 ## Présentation initiale
 
+**Portée.** La logique démonstrative proprement dite se limite au mécanisme de base : les fonctions `red`, `left` et `right`, avec `;`, `$`, `=` et `^`. C'est un méta-formalisme, qui permet de représenter différents formalismes en introduisant les axiomes adéquats. Tout ce qui est développé plus loin (monoïde, logique classique propositionnelle D⁺ᵀ avec sa cohérence et sa complétude, éventuels quantificateurs) n'en fait pas partie : ce sont des exemples d'usage, à appeler par exemple « logique classique formalisée en logique démonstrative ».
+
 **La logique démonstrative**
 
 La logique démonstrative est un formalisme pour représenter des démonstrations dans des systèmes formels. Une démonstration est une expression qui démontre la vérité d'une proposition dans un système formel donné qui formalise une théorie. En logique démonstrative, une proposition est une égalité entre deux termes. Les expressions de la logique démonstrative sont à la fois des termes et des démonstrations. Cela ne signifie pas que certaines expressions de logique démonstrative sont des termes et d'autres sont des démonstrations, mais TOUTE expression de la logique démonstrative est A LA FOIS un terme et une démonstration. Un terme x est identifié à la démonstration de la proposition x = x. Les expressions de la logique démonstrative sont appelées "démonstrations".
@@ -1104,6 +1106,10 @@ Point à relire : la preuve suppose que les règles du système sont exactement 
 - Relire §5 avec les définitions exactes de `;`, de `red` et de conclusion.
 - **Version d'origine sans `thm`** (identification directe φ = I) : la construction ne s'applique pas telle quelle, car une formule vraie devrait valoir I, alors qu'ici les wff sont des arbres injectifs. Il faudrait un modèle où les formules sont des valeurs de vérité. Non traité.
 
+**Travaux apparentés (logique combinatoire illative).** Barendregt, Bunder et Dekkers (J. Symb. Logic 58(3), 1993, pp. 769-788) et Dekkers, Bunder et Barendregt (J. Symb. Logic 63(3), 1998, pp. 869-890) interprètent le fragment {⊃, ∀} de la logique intuitionniste dans des systèmes illatifs (λ-calcul non typé avec constantes Ξ, H, L), de deux façons : une traduction directe, où les dérivations ne sont pas traduites, et une traduction propositions-comme-types, où elles deviennent des combinateurs. Les deux sont complètes, ce qui entraîne la cohérence des systèmes. Le paradoxe de Curry y est évité par des conditions de la forme LX (« X est un ensemble ») et H(·) (« X est une proposition »), analogues à nos gardes `prop`. Czajka (arXiv 1202.3672) donne un système classique avec l'axiome de double négation ΞH(λx.((x⊃⊥)⊃⊥)⊃x), de même forme que RPA, et en prouve la cohérence par un modèle ; sa Remarque 3.7 reconstruit le paradoxe de Curry (Υ = Υ ⊃ X) dans les modèles sans la condition LX. Différences avec la logique démonstrative : chez eux une preuve est une dérivation du métalangage ou un λ-terme dont le typage est garanti par une dérivation ICL, alors que chez nous la conclusion est calculée par `left`/`right`, avec `;` et `$`, sans typage ni contexte d'hypothèses. Rien de comparable à `;` n'a été trouvé dans ces textes (lecture des articles de 1993 et 1998 et de l'article de Czajka ; recherche non exhaustive). Leur difficulté sur le modus ponens (variables propositionnelles de l'antécédent absentes du conséquent) et l'hypothèse de domaines non vides pour PRED seront à reprendre si des quantificateurs sont ajoutés.
+
+*Test du paradoxe de Curry.* Avec Υ = W W, W = `^y (imp (y y) p1)`, on a Υ ≡ `imp Υ p1` (comparaison bornée, saine). Trois tentatives d'obtenir une démonstration de conclusion `(prop Υ, [*])` échouent : `$(PIMP Υ p1)` a une conclusion existante mais gigantesque (Υ n'a pas de forme normale) ; la décharge de la garde par une variable libre `g` rend `;` trivial (`g` conclut seulement `g = g`) ; le point fixe Θ F a pour conclusion un terme non réduit, non équivalent à `(prop Υ, [*])`. Raison : la conclusion se calcule sur la structure de l'expression et `^g` ne donne pas à `g` la conclusion d'une démonstration, d'où l'absence d'introduction de l'implication sur un terme quelconque. Ce n'est pas une preuve d'impossibilité ; la non-dérivabilité de `thm bot` repose sur le modèle D∞.
+
 ## Clarification sur ' et tests de vérification (par l'auteur)
 
 **Le symbole '.** C'est le successeur des indices de De Bruijn : `'*`, `''*`, `'''*`, etc. Il ne s'applique normalement qu'à un indice, même si rien ne l'impose formellement. Le terme `^x (f (x = a))` se traduit donc en `[f (* = a)]`, car f et a sont des symboles clos, sans `'`. J'avais écrit `'f` et `'a` à tort. De plus `'f` n'est pas équivalent à `f` : l'implémentation ne simplifie pas `'f`.
@@ -1135,6 +1141,77 @@ Sur les trois derniers points, left, right et `;` se comportent comme ma preuve 
 **Preuve de l'énoncé.** Les axiomes AK, AS, RPA (`imp (imp (imp a bot) bot) a`) avec MP sont complets pour la logique classique. Soit une suite de Hilbert de φ. Par récurrence, chaque formule ψ de la suite reçoit une preuve de `(thm ψ, [*])` : une instance d'axiome s'obtient par `$(AK a b)`, `$(AS a b c)` ou `$(RPA a)` déchargé par les gardes `prop` (Lemmes 1 et 2); un pas MP s'obtient par `$(MP a b)` déchargé dans l'ordre par `prop a`, `prop b`, la preuve de `thm (imp a b)` et celle de `thm a`. Avec partage des preuves de `prop`, la taille est O(n·m) pour n formules de taille ≤ m.
 
 **Réciproque.** Si `thm φ = [*]` est dérivable, φ est une tautologie, par le modèle de Scott : `thm φ = I` exactement quand φ est une tautologie. D⁺ᵀ démontre donc exactement les tautologies classiques.
+
+## Note : adéquation et décidabilité de la vérification (mécanisme de base)
+
+*Première note, non démontrée sauf mention contraire.*
+
+**Notion de preuve.** Toute expression est une preuve, y compris `thm bot = [*]`, qui est un axiome. « Preuve d'une formule » n'a donc de sens que relativement à des axiomes donnés : on considère les expressions engendrées à partir de ces axiomes par application, `^`, `$` et `;`. C'est la classe sur laquelle porte la preuve de cohérence par modèle. La conclusion d'une expression ne dépend d'aucun ensemble d'axiomes global : plusieurs formalismes coexistent sans conflit de syntaxe, mais la cohérence de leur union demande un modèle commun.
+
+**Décidabilité de la vérification (définition idéale).**
+
+- Sans `$` ni `;` : `left` et `right` sont une récursion structurelle, totale et linéaire.
+- Avec `$` : `red` calcule une forme normale βη, qui peut ne pas exister, et dont le coût peut être énorme quand elle existe. « `e` a pour conclusion `(L, R)` » est alors semi-décidable.
+- Avec `;` : si ≡ est calculée par comparaison de formes normales, `concl` est une fonction partielle récursive, définie exactement quand toutes les normalisations déclenchées terminent. Le vérificateur est correct mais peut ne pas terminer. La convertibilité βη est indécidable en général, et la priorité des quatre cas oblige à savoir qu'un cas échoue avant de passer au suivant.
+- Contrairement à LF, il n'y a donc pas de décidabilité générale : il faut la démontrer sur un fragment.
+
+**Implémentation de l'auteur (avec budget).** `red` itère un pas de réduction en mémorisant les termes obtenus, avec deux critères d'arrêt : un terme déjà vu (ce qui couvre les points fixes, donc les formes normales, et les cycles comme Ω = (λx. x x)(λx. x x)) et un budget de 10 000 pas. Elle renvoie toujours un réduct de son argument, normal ou non, et `;` teste ≡ par eqr : identité structurelle, puis identité structurelle après `red`. Conséquences :
+
+- `red` et `concl` sont totales, donc la vérification est décidable, mais la fonction dépend du budget : une expression dont le test ≡ demande plus de 10 000 pas peut avoir une autre conclusion que dans la définition idéale. Tests sur le terme (λx. x x x)(λx. x x x), qui grossit à chaque pas : `$(Ω₃ = a)` prouve `(Ω₃, a)`, `(Ω₃ = b) ; (b = a)` prouve `(Ω₃, a)`, `(Ω₃ = a) ; (Ω₃ = b)` prouve `(a, b)`.
+- La solidité du §5 n'est pas affectée : `red(t)` est convertible à `t`, et deux termes dont les résultats de `red` sont identiques sont convertibles. L'≡ implémentée est donc contenue dans βη, à condition que la comparaison finale soit l'identité structurelle des termes (confirmé : c'est eq, et non `contsp`).
+- La décidabilité n'implique pas un coût raisonnable : un terme peut grossir fortement en 10 000 pas.
+
+**Précisions après lecture du code.**
+
+- ≡ est `eqr(x, y)` : `eq(x, y)`, sinon `eq` après `reduce` de y, de x, puis des deux, avec arrêt au premier succès. `eq` est l'égalité structurelle, avec raccourci par pointeur ; deux symboles distincts ne sont égaux que s'ils sont le même nœud (symboles internés). Deux côtés identiques ne déclenchent donc aucune réduction, ce qui explique `(Ω₃ = a) ; (Ω₃ = b)` prouvant `(a, b)`.
+- `reduce` est `reduce2` avec mémoïsation dans le nœud. `reduce2` s'arrête sur un terme déjà vu au sens de `contsp`, ou après 10 000 pas. Avec `-f`, `contsp` se réduit à `cont` (l'ancien terme est un sous-terme du nouveau) ; sans `-f`, un test de ressemblance de forme s'y ajoute, qui peut arrêter une réduction avant la forme normale.
+- Solidité : `eqr(x, y)` implique x ≡βη y, et `red(t)` est convertible à `t`. La complétude par rapport à la convertibilité n'est que partielle.
+- Inconnues `ANY` : `eq` peut affecter une inconnue, et l'affectation n'est pas défaite quand le test échoue ou qu'une autre alternative de `eqr` est essayée. Pour une preuve avec inconnues, la conclusion peut donc différer de celle de l'expression instanciée. Hors du fragment sans inconnues ; non testé.
+- Vérification expérimentale : les 60 définitions de la dérivation de `thm (imp p1 p1) = [*]`, lancées avec `-f`, donnent exactement les 65 conclusions prédites par une réimplémentation indépendante. En mode par défaut, la conclusion finale `s60` est la même.
+
+**Fragment des dérivations de D⁺ᵀ (esquisse de preuve ci-dessous).** Les symboles `prop`, `thm`, `imp`, … sont inertes, et les seuls λ sont ceux des clauses, appliquées à des données sans λ, et `[*]`. Les seuls redex sont des instanciations de clause et des `[*] x → x`. Il est plausible que `red` termine toujours sur ce fragment ; c'est un lemme à démontrer. Un typage simple par occurrence l'établit (esquisse ci-dessous) ; l'obstacle apparent est que `thm φ` est utilisé tantôt comme fonction, tantôt comme argument.
+
+**Normalisation et borne sur le nombre de pas : définitions et lemme.** Cette sous-section remplace l'esquisse précédente (typage simple), qui n'est plus utilisée : un argument direct suffit.
+
+**Définitions.** Σ est l'ensemble des symboles (inertes : aucune règle de réduction) et I = \[\*\] = λz.z.
+
+- **Δ(k)**, données ouvertes à k variables x₁…x\_k : le plus petit ensemble contenant les symboles, I, les variables x\_i, et les arbres s d₁…d\_n avec s ∈ Σ, n ≥ 1 et d\_i ∈ Δ(k). Une variable ou I n'est donc jamais en tête d'une application. On pose Δ = Δ(0) (données closes normales).
+- **Λη** : les termes λx₁…x\_k. d avec k ≥ 0, d ∈ Δ(k), et sans patron η : si k ≥ 1, d n'est pas de la forme f x\_k avec x\_k ∉ FV(f). On a Δ ⊂ Λη et I ∈ Λη. Tout terme de Λη est βη-normal : les seules applications ont un symbole en tête et les seuls λ sont le préfixe et les feuilles I.
+- **𝒫** : les termes c δ₁…δ\_n avec c ∈ Λη, n ≥ 0 et δ\_i ∈ Δ.
+- **Le fragment 𝔈**, relatif à un ensemble 𝒜 d'axiomes. 𝒜 est un ensemble d'expressions pures (symboles, variables, λ, application et = seulement, sans ; ni $) dont les deux composantes de la conclusion sont dans Λη. 𝔈 est le plus petit ensemble tel que : (E1) 𝒜 ⊂ 𝔈 ; (E2) si E ∈ 𝔈, n ≥ 0 et δ₁…δ\_n sont des expressions pures, sans =, dont le terme est dans Δ, alors $(E δ₁…δ\_n) ∈ 𝔈 ; (E3) si E, E' ∈ 𝔈 et qu'un des quatre cas de ; s'applique, alors (E ; E') ∈ 𝔈.
+
+Ici 𝒜 contient MP, AK, AS, PIMP, RPA et les axiomes d'atomes prop p = \[\*\] : dans leurs corps, les variables n'apparaissent qu'en argument d'un symbole, I qu'en feuille, et le dernier argument n'est jamais la dernière variable (donc pas de patron η). Les dérivations engendrées par les générateurs du document (définitions c = $(clause δ…), puis s = s' ; $(g Y)) sont dans 𝔈 : Y est le dernier argument d'une composante déjà calculée, donc dans Δ.
+
+**Lemme 1 (instanciation).** Soit u₀ = c δ₁…δ\_n ∈ 𝒫.
+
+- (a) Tout terme atteint à partir de u₀ par des pas β ou η s'écrit h δ'₁…δ'\_m avec h ∈ Λη et δ'\_i ∈ Δ, et contient au plus un redex. La réduction est donc unique (la même pour toute stratégie), elle termine, et son résultat est la forme βη-normale de u₀, qui est dans Λη.
+- (b) Chaque pas consomme un argument : le nombre de pas est au plus n.
+- (c) Dans la suite u₀ → u₁ → … → u\_s, aucun terme n'apparaît deux fois et aucun u\_j ne contient un u\_i (i < j) comme sous-terme.
+
+*Preuve.* Soit u = h δ'₁…δ'\_m de cette forme. Si h ∈ Δ et h ≠ I, u est un arbre de tête symbole à arguments dans Δ, donc u ∈ Δ est normal. Si m = 0, u = h est normal. Sinon h = λx₁…x\_k. d avec k ≥ 1 (I compris, avec k = 1 et d = x₁), m ≥ 1. Les δ'\_i sont normaux, et h n'a ni redex interne (le corps d est dans Δ(k)) ni patron η : le seul redex de u est donc (λx₁. …) δ'₁, en tête de la spine. Sa contraction donne u' = h' δ'₂…δ'\_m avec :
+
+- si k ≥ 2, h' = λx₂…x\_k. d', où d' = d\[x₁ := δ'₁\] ∈ Δ(k−1), car on substitue une donnée close à une feuille variable. Le patron η ne peut pas apparaître : d' = f' x\_k avec x\_k ∉ FV(f') imposerait d = f x\_k avec x\_k ∉ FV(f) (x\_k est différent de x₁, et δ'₁ est clos), ce qui est exclu pour h. Donc h' ∈ Λη ;
+- si k = 1, h' = d\[x₁ := δ'₁\] ∈ Δ : c'est δ'₁ si d = x₁, sinon d est un symbole, I, ou un arbre de tête symbole.
+
+Dans les deux cas u' est de la même forme avec m−1 arguments, ou est normal (h' ∈ Δ, h' ≠ I). Cela donne (a) et (b), et le résultat final est dans Λη (soit h avec m = 0, soit u ∈ Δ). Pour (c), notons μ(u) = m, le nombre d'arguments de la spine à tête λ : il décroît strictement, donc les u\_i non normaux sont deux à deux distincts. Si u\_i (non normal) était un sous-terme de u\_j (i < j), son redex serait l'unique redex de u\_j, donc u\_i serait un préfixe h\_j δ'₁…δ'\_p de la spine de u\_j avec p ≤ m\_j, d'où m\_i = p ≤ m\_j < m\_i, contradiction. Un terme normal ne contient aucun redex, donc ne contient pas non plus un u\_i non normal. ∎
+
+**Théorème 2 (clôture et effectivité sur 𝔈).** Pour tout E ∈ 𝔈, la conclusion de E est définie (aucun cas de ; n'échoue) et ses deux composantes sont dans Λη. Chaque nœud $ se calcule en au plus n pas de β, où n est le nombre d'arguments de l'application sous $.
+
+*Preuve.* Par récurrence sur E. (E1) : c'est l'hypothèse sur 𝒜. (E2) : left($(E δ₁…δ\_n)) = red(L δ₁…δ\_n), où L = left(E) est dans Λη par hypothèse de récurrence et left(δ\_i) = δ\_i. Ce terme est dans 𝒫, donc le lemme 1 donne sa forme normale, dans Λη, en au plus n pas ; même chose pour right. (E3) : les quatre composantes a, b, c, d sont dans Λη, donc normales ; pour des termes normaux, red est l'identité et ≡ est l'égalité structurelle, donc le choix du cas de ; est bien défini, et la conclusion est formée de deux de ces composantes. ∎
+
+**Vérification mécanique (script `lemma_check.py`).** Les 584 définitions produites (clauses et axiomes d'atomes, dérivation de p → p, et 30 itérations de dérivations aléatoires utilisant AK, AS, RPA et MP) sont dans 𝔈, et leurs conclusions coïncident avec celles de l'implémentation fidèle. Sur les 1 150 nœuds $ évalués, chaque terme avant réduction est dans 𝒫, il a au plus un redex à chaque étape de la réduction, le nombre de pas est égal au nombre d'arguments (0 pas : 470 cas ; 1 pas : 480 ; 2 pas : 192 ; 3 pas : 8 ; maximum 3, pour AS), et le résultat est dans Λη. Les 470 ; réussissent, avec des composantes dans Λη. Témoins négatifs : \[\* \*\], Ω, ^x (x p1), un patron η et un argument non normal sont rejetés. Cette vérification porte sur des dérivations engendrées ; le théorème 2 porte sur tout 𝔈.
+
+**Conséquences pour l'implémentation.** Pour toute expression de 𝔈 : `red` calcule la vraie forme normale (au plus n ≤ 3 pas pour les clauses actuelles, contre un budget de 10 000), `eqr` entre composantes se réduit à l'égalité structurelle (elle est donc complète sur ces termes), et la vérification est effective. Avec `-f`, le test de boucle (terme déjà vu ou terme en contenant un autre) ne peut se déclencher qu'au point fixe, c'est-à-dire à la forme normale, d'après le lemme 1(c) : un terme contenu dans un autre par pointeur y est aussi contenu structurellement. Sans `-f`, le test de ressemblance de forme de `contsp` n'est pas couvert par le lemme ; vérifié expérimentalement : les 60 définitions de la dérivation de `thm (imp p1 p1) = [*]` donnent des sorties identiques avec et sans `-f`. Hypothèses : les symboles de même nom sont le même nœud (condition de `eq` sur les nœuds SMB), et 𝔈 ne contient pas d'inconnues `ANY`.
+
+**Limites et extensions.** Le théorème ne couvre pas les chaînes où ; échoue (la conclusion contient alors des nœuds ; et $), ni un $ appliqué à des arguments non normaux, ni l'abstraction ^ appliquée à des dérivations. Pour ajouter une clause, il suffit de vérifier que ses composantes sont dans Λη (test mécanique). Pour des clauses de quantification, les arguments δ contiendront des λ (formules à liants) : Δ devra être étendu aux termes λx⃗. d avec d dans Δ, et la clôture par substitution comme la normalité des arguments sont à reprendre.
+
+**Adéquation.**
+
+- *Fidélité* : si une expression engendrée par les clauses a pour conclusion `(thm φ, [*])`, alors φ est une tautologie (modèle de Scott : `thm φ = I` exactement pour les tautologies).
+- *Complétude* : toute tautologie a une telle expression (section « Complétude de D⁺ᵀ »).
+- *Adéquation forte, à la LF* (bijection entre dérivations de Hilbert et expressions de conclusion donnée) : fausse telle quelle, car une même preuve a plusieurs expressions (chaînes de `;` supplémentaires, abréviations). Elle demanderait de se restreindre à des formes canoniques, comme les formes η-longues de LF.
+
+**Suite.** Reste : étudier le test de ressemblance de forme de `contsp` (mode par défaut), l'effet des inconnues `ANY`, énoncer précisément la forme canonique pour l'adéquation forte, et étendre le fragment aux clauses de quantification.
 
 ## Suites possibles
 
