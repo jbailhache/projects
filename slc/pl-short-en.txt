@@ -1,0 +1,66 @@
+Proof Logic is a formalism for representing proofs in formal systems. A proof is an expression that proves the truth of a sentence (or proposition) in a given formal system, which is a formalization of a theory. In Proof Logic, a sentence is an equality between two terms. Proof Logic expressions are both terms and proofs. This does not mean that some Proof Logic expression are terms and other are proofs, but that ANY Proof Logic expression is BOTH a term and a proof. A term x is identified with the proof of the sentence x = x. Proof Logic expressions are called "proofs". 
+
+Proof Logic is a functional formalism, like Combinatory Logic and Lambda Calculus. As in these formalisms, the application of a function f to an argument a is denoted f a, and (f a) b may be written more simply f a b which means : first apply f to a, and then apply the resulting function to b. But if we want to apply a function f to an argument a, and then apply another function g to the result, we must write it g (f a). It may also be written g : f a. The ":" is like a "(" with an implicit corresponding ")".
+
+Proof Logic uses De Bruijn index to represent variables. A function with one variable is represented by an expression of the form [ ... * ... * ... ] where * represents the variable (which may appear with 0, 1, or several occurences). For example, a function applying its argument to itself is written [ * * ] and when we apply it to an argument a we have the equality [ * * ] a = a a. A function with two variables is represented by a function with one variable giving, when applied to a first argument, another function with one variable giving, when applied to the second argument, the final result. Such a function is written [[ ... '* ... * ... ]] where '* will be replaced by the first argument and * will be replaced by the second argument. So * corresponds to 1 in De Bruijn's index, '* to 2 , ''* to 3, and so on. 
+
+At this point, the formalism is equivalent to Lambda Calculus or Combinatory Logic. We will now extend it. 
+
+First, we will add symbols. A symbol, which is a member of a set of symbols, which can be chosen either as finite, but as big as needed, or infinite but countable. A symbol is represented by a sequence of letter, digits, and eventually some special characters. 
+
+We have seen that Proof Logic expressions represent proofs. The simplest proofs of a formal system are the axioms of the system. Since sentences of Proof Logic are equalities, an axiom has the form a = b. So the Proof Logic expression (or the proof) a = b represents the axioms asserting the equality between a and b. Of course, the operator "=" may be used only in axioms, otherwise we could prove anything ! 
+
+Any Proof Logic expression may be seen as a proof which proves the truth of a sentence (the conclusion of the proof) which is an equality between two terms, which are also Proof Logic expressions. Given any Proof Logic expression x, we can determine which equality it proves. More precisely, there are two computable functions called "left" and "right", computing the terms of the equality proved by the given proof : x proves left(x) = right(x). For example, we have left(a = b) = a and right(a = b) = b, so a = b proves left(a = b) = right(a = b) or a = b proves a = b. 
+
+In theories based on equality, there are often 3 axioms representing the properties of equality : 
+- reflexivity (a = a)
+- symmetry (a = b => b = a) 
+- transitivity (a = b & b = c => a = c). 
+In Proof Logic, a reflexivity axiom is useless because, as we have seen, any term a is also the proof of the sentence "a = a". 
+In Proof Logic, transitivity is generalized : if there is one common term in two equalities, the two other terms are equal. 
+- a = b & a = c => b = c
+- a = b & b = c => a = c
+- a = b & c = a => b = c
+- a = b & c = b => a = c
+
+We must also be able to prove the equality between an expression and its reduced form, for example [* *] a = a a. We could introduce a special operator for this, but we will rather modify the transitivity, saying, for example, that if a = b, and c = d, and a reduces to e, and c reduces to e, then b = d. This operator will be called "generalized transitivity with reduction". It is written x ; y. For example, if x proves a = b, and y proves c = d, and a reduces to e, and c reduces to e, then x ; y proves b = d. 
+
+If x proves a = b, we might want the conclusion in reduced form c = d where a reduces to c and b reduces to d. We can do this with the proof "c ; a = b ; d" but we must explicitely indicate c and d. To simplify the writing of proof, the operator "$" is introduced : if x proves a = b, then $x proves c = d, where a reduces to c and b reduces to d. 
+
+In summary, a proof may be :
+- A symbol
+- * (the variable)
+- 'x where x is a proof
+- [x] where x is a proof
+- $x where x is a proof
+- x y (application) where x and y are proofs
+- x ; y where x and y are proofs
+- x = y (axiom) where x and y are proofs
+
+The left and right terms of the conclusion of a proof are defined as follows : 
+If x is a symbol or the variable "*", then left(x) = x and right(x) = x, which means that x proves x = x. 
+- left('x) = 'left(x) ; right('x) = 'right(x)
+- left([x]) = [left(x)] ; right([x]) = [right(x)]
+- left($x) = red(left(x)) ; right($x) = red(right(x))
+- left(x y) = left(x) left(y) ; right(x y) = right(x) right(y)
+- if x proves a = b and y proves c = d and a or b is equivalent to c or d, then x ; y proves the equality of the two other terms, two terms being equivalent if they are equal, or they reduce to the same term, or one reduces to the other.
+- left(a = b) = a ; right(a = b) = b
+
+These operators can be seen as logical rules, where x proves a = b and y proves c = d : 
+- s : |- s = s 
+- * : |- * = *
+- ' : a = b |- 'a = 'b
+- [] : a = b |- [a] = [b]
+- $ : a = b |- red(a) = red(b)
+- () : a = b, c = d |- a c = b d
+- ; : a = b, c = d, red(a) = red(c) |- b = d
+- ; : a = b, c = d, red(b) = red(c) |- a = d
+- ; : a = b, c = d, red(a) = red(d) |- b = c
+- ; : a = b, c = d, red(b) = red(d) |- a = c
+
+De Bruijn index is efficient and theoretically satisfying, but resulting expressions are not always easily writeable and readable. So it could be useful to write expression with named variables like in Lambda Calculus, and convert them into De Bruijn index. The notation "^x y" represents a proof obtained by "abstracting" from y the symbol x (playing the role of a Lambda Calculus variable). For example, the identity function may be represented either by "^x x" or by "[*]". 
+
+We also need a notation to write a definition, to give a name to a proof and then use this name in other proofs instead of writing its full definition each time we need to use it. We can give globally a name to a proof with the notation "& name proof". 
+
+We saw that in Proof Logic, all sentences are equality. But how can we represent a sentence that is not an equality ? A possible convention is to represent the truth of a sentence by the equality with a given term, for example the identity [*]. With this convention, the implication can be represented by application, and we get automatically the Modus Ponens rule : if p q = [*] and p = [*] then q = [*]. 
+
