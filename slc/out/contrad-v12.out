@@ -1,0 +1,161 @@
+# Logical axioms
+& MP ^p ^q (imp p q (p q) = [*]).
+The proof  : MP
+proves     : [[imp '* * ('* *)]]
+equals     : [[[*]]]
+  # Modus ponens
+& AI ^p (imp p p = [*]).
+The proof  : AI
+proves     : [imp * *]
+equals     : [[*]]
+
+& AK ^p ^q (imp p (imp q p) = [*]).
+The proof  : AK
+proves     : [[imp '* (imp * '*)]]
+equals     : [[[*]]]
+
+& AS ^p ^q ^r (imp (imp p (imp q r)) (imp (imp p q) (imp p r)) = [*]).
+The proof  : AS
+proves     : [[[imp (imp ''* (imp '* *)) (imp (imp ''* '*) (imp ''* *))]]]
+equals     : [[[[*]]]]
+
+
+& Y [[* *] ['* (* *)]].
+The proof  : Y
+proves     : Y
+equals     : Y
+  # Fixed point
+& defc (c = Y [imp * false]).
+The proof  : defc
+proves     : c
+equals     : Y [imp * false]
+
+
+& Ac @ ( \\\\defc ; imp \\defc false ).
+The proof  : Ac
+proves     : \\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false
+equals     : \\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false
+  # c = (c => false).
+
+# Proof of false 
+# This is a Proof Logic version of the following natural deduction proof :
+# 1 | c (hypothesis).
+#   |---------------
+# 2 | c => false (from 1 because c = (c => false)).
+# 3 | false (MP 2 1).
+# 4 c => false (hypothesis 1 3).
+# 5 c (from 4 because c = (c => false)).
+# 6 false (MP 4 5).
+
+& L1 $ (AI c).
+The proof  : L1
+proves     : imp c c
+equals     : [*]
+
+& L2 $ (imp c Ac).
+The proof  : L2
+proves     : imp c (\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false)
+equals     : imp c (\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false)
+
+& L3 $ ( L2 ; L1 ).
+The proof  : L3
+proves     : $(imp c @(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false)) ; L1
+equals     : $(imp c @(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false)) ; L1
+
+& L4 $ (AS c c false).
+The proof  : L4
+proves     : imp (imp c (imp c false)) (imp (imp c c) (imp c false))
+equals     : [*]
+
+& L5 $ (MP (imp c (imp c false)) (imp (imp c c) (imp c false))).
+The proof  : L5
+proves     : imp (imp c (imp c false)) (imp (imp c c) (imp c false)) (imp c (imp c false) (imp (imp c c) (imp c false)))
+equals     : [*]
+
+& L6 $ (L4 ((imp c (imp c false)) (imp (imp c c) (imp c false)))).
+The proof  : L6
+proves     : imp (imp c (imp c false)) (imp (imp c c) (imp c false)) (imp c (imp c false) (imp (imp c c) (imp c false)))
+equals     : imp c (imp c false) (imp (imp c c) (imp c false))
+
+& L7 $ ( L6 ; L5 ).
+The proof  : L7
+proves     : imp c (imp c false) (imp (imp c c) (imp c false))
+equals     : [*]
+
+& L8 $ (L3 (imp (imp c c) (imp c false))).
+The proof  : L8
+proves     : ($(imp c @(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false)) ; L1) (imp (imp c c) (imp c false))
+equals     : ($(imp c @(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false)) ; L1) (imp (imp c c) (imp c false))
+
+& L9 $ ( L8 ; L7 ).
+The proof  : L9
+proves     : $($($(imp c @(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false)) ; L1) (imp (imp c c) (imp c false))) ; L7
+equals     : $($($(imp c @(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false)) ; L1) (imp (imp c c) (imp c false))) ; L7
+
+& L10 $ (MP (imp c c) (imp c false)).
+The proof  : L10
+proves     : imp (imp c c) (imp c false) (imp c c (imp c false))
+equals     : [*]
+
+& L11 $ (L9 ((imp c c) (imp c false))).
+The proof  : L11
+proves     : ($($($(imp c @(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false)) ; L1) (imp (imp c c) (imp c false))) ; L7) (imp c c (imp c false))
+equals     : ($($($(imp c @(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false)) ; L1) (imp (imp c c) (imp c false))) ; L7) (imp c c (imp c false))
+
+& L12 $ ( L11 ; L10 ).
+The proof  : L12
+proves     : $($($($($(imp c @(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false)) ; L1) (imp (imp c c) (imp c false))) ; L7) (imp c c (imp c false))) ; L10
+equals     : $($($($($(imp c @(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false)) ; L1) (imp (imp c c) (imp c false))) ; L7) (imp c c (imp c false))) ; L10
+
+& L13 $ (L1 (imp c false)).
+The proof  : L13
+proves     : imp c c (imp c false)
+equals     : imp c false
+
+& L14 $ ( L13 ; L12 ).
+The proof  : L14
+proves     : $($(imp c c = [*]) (imp c false)) ; $($($($($($(imp c @(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false)) ; L1) (imp (imp c c) (imp c false))) ; L7) (imp c c (imp c false))) ; L10)
+equals     : $($(imp c c = [*]) (imp c false)) ; $($($($($($(imp c @(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false)) ; L1) (imp (imp c c) (imp c false))) ; L7) (imp c c (imp c false))) ; L10)
+
+& L15 $ ( Ac ; c ).
+The proof  : L15
+proves     : @(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false) ; c
+equals     : @(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false) ; c
+
+& L16 $ ( L15 ; L14 ).
+The proof  : L16
+proves     : $(@(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false) ; c) ; L14
+equals     : $(@(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false) ; c) ; L14
+
+& L17 $ (MP c false).
+The proof  : L17
+proves     : imp c false (c false)
+equals     : [*]
+
+& L18 $ (L14 (c false)).
+The proof  : L18
+proves     : ($($(imp c c = [*]) (imp c false)) ; $($($($($($(imp c @(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false)) ; L1) (imp (imp c c) (imp c false))) ; L7) (imp c c (imp c false))) ; L10)) (c false)
+equals     : ($($(imp c c = [*]) (imp c false)) ; $($($($($($(imp c @(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false)) ; L1) (imp (imp c c) (imp c false))) ; L7) (imp c c (imp c false))) ; L10)) (c false)
+
+& L19 $ ( L18 ; L17 ).
+The proof  : L19
+proves     : $($($($(imp c c = [*]) (imp c false)) ; $($($($($($(imp c @(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false)) ; L1) (imp (imp c c) (imp c false))) ; L7) (imp c c (imp c false))) ; L10)) (c false)) ; L17
+equals     : $($($($(imp c c = [*]) (imp c false)) ; $($($($($($(imp c @(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false)) ; L1) (imp (imp c c) (imp c false))) ; L7) (imp c c (imp c false))) ; L10)) (c false)) ; L17
+
+& L20 $ (L16 false).
+The proof  : L20
+proves     : ($(@(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false) ; c) ; L14) false
+equals     : ($(@(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false) ; c) ; L14) false
+
+& L21 $ ( L20 ; L19 ).
+The proof  : L21
+proves     : $($($(@(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false) ; c) ; L14) false) ; L19
+equals     : $($($(@(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false) ; c) ; L14) false) ; L19
+
+& T $ ( false ; L21 ).
+The proof  : T
+proves     : false ; $($($($(@(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false) ; c) ; L14) false) ; L19)
+equals     : false ; $($($($(@(\\\\(c = [* *] [[imp * false] (* *)]) ; imp \\defc false) ; c) ; L14) false) ; L19)
+ # false = [*]
+
+

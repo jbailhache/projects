@@ -1,0 +1,50 @@
+
+& gpRule1 ^x ^y ^z (parent x y (parent y z (grandparent x z)) = [*]).
+The proof  : gpRule1
+proves     : [[[parent ''* '* (parent '* * (grandparent ''* *))]]]
+equals     : [[[[*]]]]
+
+ 
+& gpAxiom1 (parent Allan Brenda = [*]).
+The proof  : gpAxiom1
+proves     : parent Allan Brenda
+equals     : [*]
+
+
+& gpAxiom2 (parent Brenda Charles = [*]).
+The proof  : gpAxiom2
+proves     : parent Brenda Charles
+equals     : [*]
+
+ 
+& conclusion _.
+The proof  : conclusion
+proves     : conclusion
+equals     : conclusion
+
+& a _.
+The proof  : a
+proves     : a
+equals     : a
+
+& b _.
+The proof  : b
+proves     : b
+equals     : b
+
+& c _.
+The proof  : c
+proves     : c
+equals     : c
+
+ 
+$(gpAxiom1 (gpAxiom2 conclusion) ; gpRule1 a b c).
+a{Allan}
+b{Brenda}
+c{Charles}
+conclusion{grandparent a{Allan} c{Charles}}
+The proof  : $(gpAxiom1 (gpAxiom2 conclusion{grandparent a{Allan} c{Charles}}) ; gpRule1 a{Allan} b{Brenda} c{Charles})
+proves     : conclusion{grandparent a{Allan} c{Charles}}
+equals     : [*]
+
+

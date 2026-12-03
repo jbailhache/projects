@@ -1,0 +1,75 @@
+
+& M [* *].
+The proof  : M
+proves     : M
+equals     : M
+
+& Compose ^a ^b ^x (a (b x)).
+The proof  : Compose
+proves     : Compose
+equals     : Compose
+
+& fond ^a ^b (a b = b).
+The proof  : fond
+proves     : [['* *]]
+equals     : [[*]]
+
+& egocentric ^x (x x = x).
+The proof  : egocentric
+proves     : M
+equals     : [*]
+
+& Egocentric ^x (EC x = (x x = x)).
+The proof  : Egocentric
+proves     : [EC *]
+equals     : egocentric
+
+& hlec ^b ^x (b x = b).
+The proof  : hlec
+proves     : [['* *]]
+equals     : [['*]]
+
+& K ^x ^y x.
+The proof  : K
+proves     : K
+equals     : K
+
+& I ^x x.
+The proof  : I
+proves     : I
+equals     : I
+
+& L ^x ^y (x (y y)).
+The proof  : L
+proves     : L
+equals     : L
+
+
+/\(Egocentric I) ; `(I I ; I).
+The proof  : /\(Egocentric I) ; `(I I ; I)
+proves     : /\(Egocentric I) ; `(I I ; I)
+equals     : /\(Egocentric I) ; `(I I ; I)
+
+
+& AE1 ^x ^y (E x x y = y).
+The proof  : AE1
+proves     : [[E '* '* *]]
+equals     : [I]
+
+& AE ^x (E x x = [*]).
+The proof  : AE
+proves     : [E * *]
+equals     : [I]
+
+
+& EgoCentric ^x (E (x x) x).
+The proof  : EgoCentric
+proves     : EgoCentric
+equals     : EgoCentric
+
+/(EgoCentric I) ; (E (I ; I I) I ; $(AE I)).
+The proof  : /(EgoCentric I) ; (E (I ; I I) I ; $(AE I))
+proves     : EgoCentric I
+equals     : I
+
+

@@ -1,0 +1,64 @@
+
+& Y [[* *] ['* (* *)]].
+The proof  : Y
+proves     : Y
+equals     : Y
+
+
+& K ^x ^y x.
+The proof  : K
+proves     : K
+equals     : K
+
+& F ^x ^y y.
+The proof  : F
+proves     : F
+equals     : F
+
+
+# & zero ^z ^s z.
+& suc ^n ^z ^s (s n).
+The proof  : suc
+proves     : suc
+equals     : suc
+
+
+& isone ^n (n F ^p (p K [F])).
+The proof  : isone
+proves     : isone
+equals     : isone
+
+
+-(isone K).
+4 steps
+The proof  : -(isone K)
+proves     : isone K
+equals     : F
+
+-(isone (suc K)).
+8 steps
+The proof  : -(isone (suc K))
+proves     : isone (suc K)
+equals     : K
+
+-(isone (suc (suc K))).
+10 steps
+The proof  : -(isone (suc (suc K)))
+proves     : isone (suc (suc K))
+equals     : F
+
+ 
+& mu (Y ^m ^n ^f (f n n (m (suc n) f))).
+The proof  : mu
+proves     : mu
+equals     : mu
+
+
+-(mu K isone).
+26 steps
+The proof  : -(mu K isone)
+proves     : mu K isone
+equals     : [[* K]]
+
+
+

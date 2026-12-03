@@ -1,0 +1,31 @@
+
+& AE ^x (E x x = [*]).
+The proof  : AE
+proves     : [E * *]
+equals     : [[*]]
+
+# & MP ^pA1 ^pA2 $( AE <pA2 2<pA1 ; E <pA2 pA2 2<pA1 ; pA1 ; E <pA2 pA2 2>pA1 ; AE <pA2 2>pA1 ).
+& MP ^pA1 ^pA2 ^a ^b ^c ^d $( AE a c ; E a pA2 c ; pA1 ; E a pA2 d ; AE a d )
+& A1 (E a b c = E a b d).
+The proof  : MP A1
+proves     : [[[[[[((((E '''* '''* = [*]) '* ; E '''* ''''* '*) ; '''''*) ; E '''* ''''* *) ; (E '''* '''* = [*]) *]]]]]] (E a b c)
+equals     : [[[[[[((((E '''* '''* = [*]) '* ; E '''* ''''* '*) ; '''''*) ; E '''* ''''* *) ; (E '''* '''* = [*]) *]]]]]] (E a b d)
+
+& A2 (a = b).
+The proof  : A2
+proves     : a
+equals     : b
+
+
+@(MP A1 A2 a b c d).
+The proof  : @(MP A1 A2 a b c d)
+proves     : c
+equals     : d
+
+~(MP A1 A2 a b c d).
+The proof  : $(((((E a a = [*]) c ; E a A2 c) ; A1) ; E a A2 d) ; (E a a = [*]) d)
+proves     : c
+equals     : d
+
+
+

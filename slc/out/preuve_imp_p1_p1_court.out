@@ -1,0 +1,92 @@
+# Clauses de D+T (MP sans gardes prop, voir note)
+& PIMP (^a ^b (prop a (prop b (prop (imp a b) = [*])))).
+The proof  : PIMP
+proves     : [[prop '* (prop * (prop (imp '* *)))]]
+equals     : [[prop '* (prop * [*])]]
+
+& AK (^a ^b (prop a (prop b (thm (imp a (imp b a)) = [*])))).
+The proof  : AK
+proves     : [[prop '* (prop * (thm (imp '* (imp * '*))))]]
+equals     : [[prop '* (prop * [*])]]
+
+& AS (^a ^b ^c (prop a (prop b (prop c (thm (imp (imp a (imp b c)) (imp (imp a b) (imp a c))) = [*]))))).
+The proof  : AS
+proves     : [[[prop ''* (prop '* (prop * (thm (imp (imp ''* (imp '* *)) (imp (imp ''* '*) (imp ''* *))))))]]]
+equals     : [[[prop ''* (prop '* (prop * [*]))]]]
+
+& MP (^a ^b (thm (imp a b) (thm a (thm b = [*])))).
+The proof  : MP
+proves     : [[thm (imp '* *) (thm '* (thm *))]]
+equals     : [[thm (imp '* *) (thm '* [*])]]
+
+& P1 (prop p1 = [*]).
+The proof  : P1
+proves     : prop p1
+equals     : [*]
+
+# Preuve de imp p1 p1 avec inconnues _ : les formules sont deduites des gardes.
+# Le dernier pas de chaque lemme porte [*] explicitement (voir note).
+& PP ($(PIMP _ _) ; $(P1 _) ; $(P1 _) ; $(P1 _) ; $(P1 [*])).
+_{p1}
+_{prop _ (prop (imp _{p1} _))}
+_{prop _ [*]}
+_{p1}
+_{prop (imp _{p1} _{p1})}
+The proof  : PP
+proves     : _{prop (imp _{p1} _{p1})}
+equals     : [*]
+
+& L1 ($(AS _ _ _) ; $(P1 _) ; $(P1 _) ; $(PP _) ; $(PP _) ; $(P1 _) ; $(P1 [*])).
+_{p1}
+_{prop _ (prop _ (thm (imp (imp _{p1} (imp _ _)) (imp (imp _{p1} _) (imp _{p1} _)))))}
+_{prop _ (prop _ [*])}
+_{imp _{p1} _{p1}}
+_{prop _ (thm (imp (imp _{p1} (imp _{imp _{p1} _{p1}} _)) (imp (imp _{p1} _{imp _{p1} _{p1}}) (imp _{p1} _))))}
+_{prop _ [*]}
+_{p1}
+_{thm (imp (imp _{p1} (imp _{imp _{p1} _{p1}} _{p1})) (imp (imp _{p1} _{imp _{p1} _{p1}}) (imp _{p1} _{p1})))}
+The proof  : L1
+proves     : _{thm (imp (imp _{p1} (imp _{imp _{p1} _{p1}} _{p1})) (imp (imp _{p1} _{imp _{p1} _{p1}}) (imp _{p1} _{p1})))}
+equals     : [*]
+
+& L2 ($(AK _ _) ; $(P1 _) ; $(P1 _) ; $(PP _) ; $(PP [*])).
+_{p1}
+_{prop _ (thm (imp _{p1} (imp _ _{p1})))}
+_{prop _ [*]}
+_{imp _{p1} _{p1}}
+_{thm (imp _{p1} (imp _{imp _{p1} _{p1}} _{p1}))}
+The proof  : L2
+proves     : _{thm (imp _{p1} (imp _{imp _{p1} _{p1}} _{p1}))}
+equals     : [*]
+
+& L3 ($(MP _ _) ; $(L1 _) ; $(L1 _) ; $(L2 _) ; $(L2 [*])).
+_{imp _{p1} (imp _{imp _{p1} _{p1}} _{p1})}
+_{imp (imp _{p1} _{imp _{p1} _{p1}}) (imp _{p1} _{p1})}
+_{thm _{imp _{p1} (imp _{imp _{p1} _{p1}} _{p1})} (thm _{imp (imp _{p1} _{imp _{p1} _{p1}}) (imp _{p1} _{p1})})}
+_{thm _{imp _{p1} (imp _{imp _{p1} _{p1}} _{p1})} [*]}
+_{thm _{imp (imp _{p1} _{imp _{p1} _{p1}}) (imp _{p1} _{p1})}}
+The proof  : L3
+proves     : _{thm _{imp (imp _{p1} _{imp _{p1} _{p1}}) (imp _{p1} _{p1})}}
+equals     : [*]
+
+& L4 ($(AK _ _) ; $(P1 _) ; $(P1 _) ; $(P1 _) ; $(P1 [*])).
+_{p1}
+_{prop _ (thm (imp _{p1} (imp _ _{p1})))}
+_{prop _ [*]}
+_{p1}
+_{thm (imp _{p1} (imp _{p1} _{p1}))}
+The proof  : L4
+proves     : _{thm (imp _{p1} (imp _{p1} _{p1}))}
+equals     : [*]
+
+& T ($(MP _ _) ; $(L3 _) ; $(L3 _) ; $(L4 _) ; $(L4 [*])).
+_{imp _{p1} _{imp _{p1} _{p1}}}
+_{imp _{p1} _{p1}}
+_{thm _{imp _{p1} _{imp _{p1} _{p1}}} (thm _{imp _{p1} _{p1}})}
+_{thm _{imp _{p1} _{imp _{p1} _{p1}}} [*]}
+_{thm _{imp _{p1} _{p1}}}
+The proof  : T
+proves     : _{thm _{imp _{p1} _{p1}}}
+equals     : [*]
+
+

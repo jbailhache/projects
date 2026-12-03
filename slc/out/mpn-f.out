@@ -1,0 +1,41 @@
+# "p is true" is represented by p = [*]
+
+# Modus ponens rule
+# imp p q, p |- q
+# imp p q = [*], p = [*] |- q = [*]
+# imp [*] q = [*] |- q = [*]
+# imp [*] = [*]
+& MP (imp [*] = [*]).
+The proof  : MP
+proves     : imp [*]
+equals     : [*]
+
+
+# To apply modus ponens to x and y, write $(MP _ ; (imp y _ ; x)) or $((imp y ; MP) _ ; x) 
+
+& A1 (imp P Q = [*]).
+The proof  : A1
+proves     : imp P Q
+equals     : [*]
+
+& A2 (P = [*]).
+The proof  : A2
+proves     : P
+equals     : [*]
+
+
+& T1 $(MP _ ; (imp A2 _ ; A1)).
+_{Q}
+_{_{Q}}
+The proof  : T1
+proves     : _{_{Q}}
+equals     : [*]
+
+& T2 $((imp A2 ; MP) _ ; A1).
+_{Q}
+The proof  : T2
+proves     : _{Q}
+equals     : [*]
+
+
+

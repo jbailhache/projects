@@ -1,0 +1,83 @@
+& I ^x x.
+The proof  : I
+proves     : I
+equals     : I
+
+& K ^x ^y x.
+The proof  : K
+proves     : K
+equals     : K
+
+& S ^x ^y ^z (x z (y z)).
+The proof  : S
+proves     : S
+equals     : S
+
+
+& Y [[* *] ['* (* *)]].
+The proof  : Y
+proves     : Y
+equals     : Y
+
+
+& zero ^z ^s z.
+The proof  : zero
+proves     : zero
+equals     : zero
+
+& suc ^n ^z ^s (s n).
+The proof  : suc
+proves     : suc
+equals     : suc
+
+
+zero a b.
+The proof  : zero a b
+proves     : zero a b
+equals     : zero a b
+
+suc zero a I.
+The proof  : suc zero a I
+proves     : suc zero a I
+equals     : suc zero a I
+
+
+# + = Y [x][n][p](n p [q](s (+ q p)))
+# * = Y [x][n][p](n 0 [q](+ p (x q p)))
+# ! = Y [x][n](n (s 0) [q](* n (x q)))
+# or if we don't want G to depend on n :
+# ! = Y [x][n](n (s 0) [q](* (s q) (x q)))
+
+& plus (Y ^r ^n ^p (n p ^q (suc (r q p)))).
+The proof  : plus
+proves     : plus
+equals     : plus
+
+\\\\\\\\(plus zero zero).
+The proof  : \\\\\\\\(plus zero zero)
+proves     : plus zero zero
+equals     : zero
+
+\\\\\\\\(plus zero (suc zero)).
+The proof  : \\\\\\\\(plus zero (suc zero))
+proves     : plus zero (suc zero)
+equals     : suc zero
+
+\\\\\\\\(plus zero (suc zero)) ; suc zero.
+The proof  : \\\\\\\\(plus zero (suc zero)) ; suc zero
+proves     : suc zero
+equals     : suc zero
+
+
+& times (Y ^r ^n ^p (n zero ^q (plus p (r q p)))).
+The proof  : times
+proves     : times
+equals     : times
+
+
+& fact (Y ^r ^n (n (suc zero) ^q (times n (r q)))).
+The proof  : fact
+proves     : fact
+equals     : fact
+
+

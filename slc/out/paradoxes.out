@@ -1,0 +1,43 @@
+
+& top [*].
+The proof  : top
+proves     : top
+equals     : top
+
+& bot [[*]].
+The proof  : bot
+proves     : bot
+equals     : bot
+
+
+& K [[ '* ]].
+The proof  : K
+proves     : K
+equals     : K
+
+
+# p => (q => p)
+& aku ^p ^q (p (q p) = top).
+The proof  : aku
+proves     : [['* (* '*)]]
+equals     : [bot]
+
+$(aku K [a]).
+The proof  : $(aku K [a])
+proves     : [a]
+equals     : top
+
+
+# (~p => ~p)
+& teu ^p ((p bot) (p bot) = top).
+The proof  : teu
+proves     : [* bot (* bot)]
+equals     : bot
+
+$(teu [K]).
+The proof  : $(teu [K])
+proves     : [K]
+equals     : top
+
+
+

@@ -1,0 +1,23 @@
+& DI (I = ^a a).
+The proof  : DI
+proves     : I
+equals     : [*]
+
+& DK (K = ^a ^b a).
+The proof  : DK
+proves     : K
+equals     : [['*]]
+
+& DS (S = ^a ^b ^c (a c (b c))).
+The proof  : DS
+proves     : S
+equals     : [[[''* * ('* *)]]]
+
+
+( DS (DK x) (DK y) ; DK (x y) ).
+The proof  : DS (DK x) (DK y) ; DK (x y)
+proves     : S (K x) (K y)
+equals     : K (x y)
+
+
+

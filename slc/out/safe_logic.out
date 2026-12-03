@@ -1,0 +1,74 @@
+
+& I [*].
+The proof  : I
+proves     : I
+equals     : I
+
+
+& prop1 (prop p1 = I).
+The proof  : prop1
+proves     : prop p1
+equals     : I
+
+& prop2 (prop p2 = I).
+The proof  : prop2
+proves     : prop p2
+equals     : I
+
+& prop3 (prop p3 = I).
+The proof  : prop3
+proves     : prop p3
+equals     : I
+
+
+& propbot (prop bot = I).
+The proof  : propbot
+proves     : prop bot
+equals     : I
+
+& propimp ^p ^q (prop p (prop q (prop (imp p q))) = I).
+The proof  : propimp
+proves     : [[prop '* (prop * (prop (imp '* *)))]]
+equals     : [[I]]
+
+
+& MP ^p ^q (prop p (prop q (imp p q (p q))) = I).
+The proof  : MP
+proves     : [[prop '* (prop * (imp '* * ('* *)))]]
+equals     : [[I]]
+
+& AK ^p ^q (prop p (prop q (imp p (imp q p) = I))).
+The proof  : AK
+proves     : [[prop '* (prop * (imp '* (imp * '*)))]]
+equals     : [[prop '* (prop * I)]]
+
+& AS ^p ^q ^r (prop p (prop q (prop r (imp (imp p (imp q r)) (imp (imp p q) (imp p r)) = I)))).
+The proof  : AS
+proves     : [[[prop ''* (prop '* (prop * (imp (imp ''* (imp '* *)) (imp (imp ''* '*) (imp ''* *)))))]]]
+equals     : [[[prop ''* (prop '* (prop * I))]]]
+
+& RPA ^p (prop p (imp (imp (imp p bot) bot) p) = top).
+The proof  : RPA
+proves     : [prop * (imp (imp (imp * bot) bot) *)]
+equals     : [top]
+
+
+$(prop1 (prop2 _) ; propimp _ _).
+_{p1}
+_{p2}
+_{prop (imp _{p1} _{p2})}
+The proof  : $(prop1 (prop2 _{prop (imp _{p1} _{p2})}) ; propimp _{p1} _{p2})
+proves     : _{prop (imp _{p1} _{p2})}
+equals     : I
+
+$(prop1 (prop2 _) ; AK _ _ ; prop1 (prop2 _)).
+_{p1}
+_{p2}
+_{imp _{p1} (imp _{p2} _{p1})}
+_{I}
+The proof  : $((prop1 (prop2 _{imp _{p1} (imp _{p2} _{p1})}) ; AK _{p1} _{p2}) ; prop1 (prop2 _{I}))
+proves     : _{imp _{p1} (imp _{p2} _{p1})}
+equals     : _{I}
+
+
+

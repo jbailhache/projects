@@ -1,0 +1,56 @@
+# Proof of p => p
+# "p is true" is represented by p = [*]
+
+# Modus ponens rule
+# imp p q, p |- q
+# imp p q = [*], p = [*] |- q = [*]
+# imp [*] q = [*] |- q = [*]
+# imp [*] = [*]
+# To apply modus ponens to x and y, write $((imp y ; MP) _ ; x)
+& MP (imp [*] = [*]).
+The proof  : MP
+proves     : imp [*]
+equals     : [*]
+
+
+# Axioms
+& AK ^p ^q (imp p (imp q p) = [*].
+The proof  : AK
+proves     : [[imp '* (imp * '*)]]
+equals     : [[[*]]]
+
+& AS ^p ^q ^r (imp (imp p (imp q r)) (imp (imp p q) (imp p r)) = [*]).
+The proof  : AS
+proves     : [[[imp (imp ''* (imp '* *)) (imp (imp ''* '*) (imp ''* *))]]]
+equals     : [[[[*]]]]
+
+
+# Proof
+& L1 $(AS p (imp q p) p).
+The proof  : L1
+proves     : imp (imp p (imp (imp q p) p)) (imp (imp p (imp q p)) (imp p p))
+equals     : [*]
+
+& L2 $(AK p (imp q p)).
+The proof  : L2
+proves     : imp p (imp (imp q p) p)
+equals     : [*]
+
+& L3 $((imp L2 ; MP) _ ; L1).
+_{imp (imp p (imp q p)) (imp p p)}
+The proof  : L3
+proves     : _{imp (imp p (imp q p)) (imp p p)}
+equals     : [*]
+
+& L4 $(AK p q).
+The proof  : L4
+proves     : imp p (imp q p)
+equals     : [*]
+
+& T $((imp L4 ; MP) _ ; L3).
+_{imp p p}
+The proof  : T
+proves     : _{imp p p}
+equals     : [*]
+
+

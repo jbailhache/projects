@@ -1,0 +1,55 @@
+& MP (imp [*] = [*]).
+The proof  : MP
+proves     : imp [*]
+equals     : [*]
+
+& Lob ^A (imp (nec (imp (nec A) A)) (nec A) =  [*]).
+The proof  : Lob
+proves     : [imp (nec (imp (nec *) *)) (nec *)]
+equals     : [[*]]
+
+& T ^A (imp (nec A) A = [*]).
+The proof  : T
+proves     : [imp (nec *) *]
+equals     : [[*]]
+
+& Nec ^A (A (nec A) = [*]).
+The proof  : Nec
+proves     : [* (nec *)]
+equals     : [[*]]
+
+
+& L1 $(T f).
+The proof  : L1
+proves     : imp (nec f) f
+equals     : [*]
+
+& L2 $(L1 _ ; Nec _).
+_{imp (nec f) f}
+_{nec _{imp (nec f) f}}
+The proof  : L2
+proves     : _{nec _{imp (nec f) f}}
+equals     : [*]
+
+& L3 $(MP _ ; (imp L2 _ ; Lob _)).
+_{f}
+_{nec _{f}}
+_{_{nec _{f}}}
+The proof  : L3
+proves     : _{_{nec _{f}}}
+equals     : [*]
+
+& L4 $(MP _ ; (imp L3 _ ; T _)).
+_{f}
+_{_{f}}
+_{_{_{f}}}
+The proof  : L4
+proves     : _{_{_{f}}}
+equals     : [*]
+
+& conclusion $(f ; L4).
+The proof  : conclusion
+proves     : f
+equals     : [*]
+
+

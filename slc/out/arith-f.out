@@ -1,0 +1,21 @@
+
+& axm_zero ^n (plus zero n = n).
+The proof  : axm_zero
+proves     : [plus zero *]
+equals     : [*]
+
+& axm_suc ^n ^p (plus (suc n) p = suc (plus n p)).
+The proof  : axm_suc
+proves     : [[plus (suc '*) *]]
+equals     : [[suc (plus '* *)]]
+
+
+$( axm_suc (suc zero) (suc (suc (suc zero))) ; 
+   suc (axm_suc zero (suc (suc (suc zero))) ; 
+        suc (axm_zero (suc (suc (suc zero)))) ) ).
+The proof  : $(axm_suc (suc zero) (suc (suc (suc zero))) ; suc (axm_suc zero (suc (suc (suc zero))) ; suc (axm_zero (suc (suc (suc zero))))))
+proves     : plus (suc (suc zero)) (suc (suc (suc zero)))
+equals     : suc (suc (suc (suc (suc zero))))
+
+
+

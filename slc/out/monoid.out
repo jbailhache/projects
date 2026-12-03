@@ -1,0 +1,58 @@
+# Axioms of the monoid
+
+# Identity element
+& lid ^x (m e x = x).
+The proof  : lid
+proves     : [m e *]
+equals     : [*]
+
+& rid ^x (m x e = x).
+The proof  : rid
+proves     : [m * e]
+equals     : [*]
+
+
+# Associativity
+& assoc ^x ^y ^z (m (m x y) z = m x (m y z)).
+The proof  : assoc
+proves     : [[[m (m ''* '*) *]]]
+equals     : [[[m ''* (m '* *)]]]
+
+
+# Instantiate axioms
+$(lid t).
+The proof  : $(lid t)
+proves     : m e t
+equals     : t
+
+$(rid t).
+The proof  : $(rid t)
+proves     : m t e
+equals     : t
+
+$(assoc a b c).
+The proof  : $(assoc a b c)
+proves     : m (m a b) c
+equals     : m a (m b c)
+
+
+# Unicity of identity element
+& rid2 ^x (m x e2 = x).
+The proof  : rid2
+proves     : [m * e2]
+equals     : [*]
+
+$(rid2 e) ; $(lid e2).
+The proof  : $(rid2 e) ; $(lid e2)
+proves     : e
+equals     : e2
+
+
+# Chained proof
+$(lid (m e k)) ; $(lid k).
+The proof  : $(lid (m e k)) ; $(lid k)
+proves     : m e (m e k)
+equals     : k
+
+
+

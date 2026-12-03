@@ -1,0 +1,26 @@
+
+& Y [[* *] ['* (* *)]].
+The proof  : Y
+proves     : Y
+equals     : Y
+ 
+
+& zero ^z ^s z.
+The proof  : zero
+proves     : zero
+equals     : zero
+
+& suc ^n ^z ^s (s n).
+The proof  : suc
+proves     : suc
+equals     : suc
+
+
+# & plus ^n ^p (n p ^q (suc (plus q p))).
+& fplus ^rplus ^n ^p (n p ^q (suc (rplus q p))).
+The proof  : fplus
+proves     : fplus
+equals     : fplus
+
+# & plus (fplus plus).
+

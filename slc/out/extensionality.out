@@ -1,0 +1,96 @@
+& K ^x ^y x.
+The proof  : K
+proves     : K
+equals     : K
+
+& S ^x ^y ^z (x z (y z)).
+The proof  : S
+proves     : S
+equals     : S
+
+
+# K = ^x ^y (K x y)
+K ; ^x ^y (K x y).
+The proof  : K ; K
+proves     : K
+equals     : K
+
+K ; S (S (K S) (S (K K) K)) (K(S K K)).
+The proof  : K ; S (S (K S) (S (K K) K)) (K (S K K))
+proves     : K
+equals     : S (S (K S) (S (K K) K)) (K (S K K))
+
+
+# S = ^x ^y ^z (S x y z)
+S ; ^x ^y ^z (S x y z).
+The proof  : S ; S
+proves     : S
+equals     : S
+
+S ; S (S (K S) (S (K (S (K S))) (S (K (S (K K))) S))) (K (K (S K K))).
+The proof  : S ; S (S (K S) (S (K (S (K S))) (S (K (S (K K))) S))) (K (K (S K K)))
+proves     : S
+equals     : S (S (K S) (S (K (S (K S))) (S (K (S (K K))) S))) (K (K (S K K)))
+
+
+# ^x ^y ( S (K x) (K y) = K (x y) )
+^x ^y ( S (K x) (K y) ; K (x y) ).
+The proof  : [[S (K '*) (K *) ; K ('* *)]]
+proves     : [[S (K '*) (K *)]]
+equals     : [[K ('* *)]]
+
+S (S (K S) (S (K K) (S (K S) K))) (K K) ; S(K K).
+The proof  : S (S (K S) (S (K K) (S (K S) K))) (K K) ; S (K K)
+proves     : S (S (K S) (S (K K) (S (K S) K))) (K K)
+equals     : S (K K)
+
+
+# ^x ^y ^u ( K (x u) (y u) = x u )
+^x ^y ^u ( K (x u) (y u) ; x u ).
+The proof  : [[[K (''* *) ('* *) ; ''* *]]]
+proves     : [[[K (''* *) ('* *)]]]
+equals     : [[[''* *]]]
+
+S (K S) (S (K K)) ; S (K K) (S (S (K S) (S (K K) (S K K))) (K (S K K))).
+The proof  : S (K S) (S (K K)) ; S (K K) (S (S (K S) (S (K K) (S K K))) (K (S K K)))
+proves     : S (K S) (S (K K))
+equals     : S (K K) (S (S (K S) (S (K K) (S K K))) (K (S K K)))
+
+
+# ^x ^y ^z ^u ( S (x u) (y u) (z u) = (x u) (z u) ((y u) (z u)) )
+^x ^y ^z ^u ( S (x u) (y u) (z u) ; (x u) (z u) ((y u) (z u)) ).
+The proof  : [[[[S ('''* *) (''* *) ('* *) ; '''* * ('* *) (''* * ('* *))]]]]
+proves     : [[[[S ('''* *) (''* *) ('* *)]]]]
+equals     : [[[['''* * ('* *) (''* * ('* *))]]]]
+
+S (K (S (K S))) (S (K S) (S (K S))) ; S (S (K S) (S (K K) (S (K S) (S (K (S (K S))) S)))) (K S).
+The proof  : S (K (S (K S))) (S (K S) (S (K S))) ; S (S (K S) (S (K K) (S (K S) (S (K (S (K S))) S)))) (K S)
+proves     : S (K (S (K S))) (S (K S) (S (K S)))
+equals     : S (S (K S) (S (K K) (S (K S) (S (K (S (K S))) S)))) (K S)
+
+
+# ^f ( S (K f) I = f) 
+^f ( S (K f) I ; f).
+The proof  : [S (K *) I ; *]
+proves     : [S (K *) I ; *]
+equals     : [S (K *) I ; *]
+
+S (S (K S) K) (K (S K K)) ; S K K.
+The proof  : S (S (K S) K) (K (S K K)) ; S K K
+proves     : S (S (K S) K) (K (S K K)) ; S K K
+equals     : S (S (K S) K) (K (S K K)) ; S K K
+
+
+& ext ( [['* *]] = [*] ).
+The proof  : ext
+proves     : [['* *]]
+equals     : [*]
+
+
+$(ext f).
+The proof  : $(ext f)
+proves     : f
+equals     : f
+
+
+
